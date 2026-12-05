@@ -149,7 +149,7 @@ Both can coexist. A region group keeps its inline members and adds provider memb
 For an immutable pin, use a commit SHA instead of `main`, for example:
 
 ```text
-https://raw.githubusercontent.com/lxy-l/runestone-hako/655c4afdbc4edc77891c709a8a1594bccddfb722/JS/Runestone.js
+https://raw.githubusercontent.com/lxy-l/runestone-hako/234a4500562f33d18cd4d880632ea66121d22ae7/JS/Runestone.js
 ```
 
 ## Security

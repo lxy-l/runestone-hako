@@ -1,6 +1,6 @@
 {
   "name": "runestone-hako",
-  "version": "20261206.033130000.0",
+  "version": "20261206.033355000.0",
   "private": true,
   "description": "Routing-only Hako/Mihomo post-merge configuration",
   "scripts": {
