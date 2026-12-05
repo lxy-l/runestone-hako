@@ -133,6 +133,12 @@ https://raw.githubusercontent.com/lxy-l/runestone-hako/main/JS/Runestone.ClashVe
 
 It provides the same groups, rules, rule-providers, icons and reference checks as `JS/Runestone.js`, including the Apple IP rule set.
 
+The post-merge scripts leave the incoming `dns` section unchanged. The two
+standalone Mihomo templates split DNS by domain: CN and private names use local
+resolvers, while other names use Cloudflare DoH through the proxy rules. The
+client still needs to capture system DNS; applications that use their own DoH
+can bypass Mihomo's DNS listener.
+
 Node sources are handled in two ways:
 
 - Inline `proxies` are bucketed by name in JavaScript.

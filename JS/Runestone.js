@@ -311,6 +311,7 @@ function buildRuleProviders() {
     RS_AppleIntelligence: domain("apple-intelligence"),
     RS_AppleIP: ip("apple", "geo-lite/geoip"),
     RS_Google: domain("google"),
+    RS_GoogleIP: ip("google", "geo-lite/geoip"),
     RS_Microsoft: domain("microsoft"),
     RS_OpenAI: domain("openai"),
     RS_Anthropic: domain("anthropic"),
@@ -319,6 +320,8 @@ function buildRuleProviders() {
     RS_TelegramIP: ip("telegram"),
     RS_X: domain("twitter"),
     RS_Cloudflare: domain("cloudflare"),
+    RS_CloudflareCN: domain("cloudflare@cn"),
+    RS_CloudflareIP: ip("cloudflare", "geo-lite/geoip"),
     RS_Amazon: domain("amazon"),
     RS_TikTok: domain("tiktok"),
     RS_Disney: domain("disney"),
@@ -388,6 +391,8 @@ function buildRules() {
     "RULE-SET,RS_Telegram,Telegram",
     "RULE-SET,RS_TelegramIP,Telegram,no-resolve",
     "RULE-SET,RS_X,X",
+    "RULE-SET,RS_CloudflareCN,DIRECT",
+    "RULE-SET,RS_CNDomain,DIRECT",
     "RULE-SET,RS_Cloudflare,Cloudflare",
 
     "RULE-SET,RS_Netflix,Netflix",
@@ -412,8 +417,9 @@ function buildRules() {
     // Catch non-CN AI chat domains not already claimed by a named service.
     "RULE-SET,RS_AIChat,Proxy",
 
-    "RULE-SET,RS_CNDomain,DIRECT",
-    "RULE-SET,RS_CNIP,DIRECT,no-resolve",
+    "RULE-SET,RS_CNIP,DIRECT",
+    "RULE-SET,RS_GoogleIP,Google",
+    "RULE-SET,RS_CloudflareIP,Cloudflare",
 
     `MATCH,${GROUP.final}`,
   ];

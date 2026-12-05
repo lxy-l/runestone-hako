@@ -99,14 +99,15 @@ Specific services must precede broader overlapping rules:
 3. general Apple
 4. OpenAI / Anthropic
 5. YouTube / Google
-6. GitHub / Telegram / X / Cloudflare
-7. streaming services
-8. Amazon / TikTok / Meta / Steam
-9. Microsoft
-10. BiliIntl / Bilibili
-11. generic AI chat fallback
-12. CN direct rules
-13. `MATCH,Final`
+6. GitHub / Telegram / X
+7. CN domain exceptions, then Cloudflare international domains
+8. streaming services
+9. Amazon / TikTok / Meta / Steam
+10. Microsoft
+11. BiliIntl / Bilibili
+12. generic AI chat fallback
+13. CN IP direct, then Google / Cloudflare network IP routing
+14. `MATCH,Final`
 
 Important guarantees:
 
@@ -116,6 +117,10 @@ Important guarantees:
 - PrimeVideo before Amazon
 - BiliIntl before Bilibili and CN direct rules
 - Named AI services before generic AI chat fallback
+- Cloudflare international service domains and IPs use `Cloudflare`; CN domain/IP rules precede the broad Cloudflare rules
+- `cloudflare@cn` covers Cloudflare's own China-related domains, not every customer domain behind its CDN; CN site classification comes from the CN domain set or explicit domain rules
+- Cloudflare CDN uses anycast, so its shared destination IPs do not identify which edge location will serve a connection
+- Google IP routing also matches Google Cloud frontends, including GCP Anycast load balancers; the published Google IP set is not specific to load balancers
 
 ## Rule providers
 
