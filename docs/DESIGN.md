@@ -84,8 +84,8 @@ Named service rules precede the generic AI chat fallback, which routes to
 `Proxy`.
 
 Other visible service groups are Microsoft, GitHub, Telegram, X, Cloudflare,
-Amazon, TikTok, Disney+, Spotify, Meta, Emby, YouTube, Netflix, HBO,
-PrimeVideo, Bahamut, BiliIntl, Bilibili and Steam.
+Cloudflare CN, Amazon, TikTok, Disney+, Spotify, Meta, Emby, YouTube, Netflix,
+HBO, PrimeVideo, Bahamut, BiliIntl, Bilibili and Steam.
 
 Service groups keep service-specific target choices and also include `CN`
 whenever the `CN` region group exists.
@@ -100,7 +100,7 @@ Specific services must precede broader overlapping rules:
 4. OpenAI / Anthropic
 5. YouTube / Google
 6. GitHub / Telegram / X
-7. CN domain exceptions, then Cloudflare international domains
+7. Cloudflare CN domains and CN domain rules, then Cloudflare international domains
 8. streaming services
 9. Amazon / TikTok / Meta / Steam
 10. Microsoft
@@ -117,7 +117,8 @@ Important guarantees:
 - PrimeVideo before Amazon
 - BiliIntl before Bilibili and CN direct rules
 - Named AI services before generic AI chat fallback
-- Cloudflare international service domains and IPs use `Cloudflare`; CN domain/IP rules precede the broad Cloudflare rules
+- Cloudflare international service domains and IPs use `Cloudflare`; `cloudflare@cn` domains use the separate `Cloudflare CN` group, whose first choice is `DIRECT`
+- CN, Google and Cloudflare IP rules use `no-resolve` so those rules do not initiate DNS lookups just to match an IP range
 - `cloudflare@cn` covers Cloudflare's own China-related domains, not every customer domain behind its CDN; CN site classification comes from the CN domain set or explicit domain rules
 - Cloudflare CDN uses anycast, so its shared destination IPs do not identify which edge location will serve a connection
 - Google IP routing also matches Google Cloud frontends, including GCP Anycast load balancers; the published Google IP set is not specific to load balancers

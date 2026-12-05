@@ -63,6 +63,7 @@ const ICONS = Object.freeze({
   Telegram: "telegram.png",
   X: "x.png",
   Cloudflare: "cloudflare.png",
+  "Cloudflare CN": "cloudflare.png",
   Amazon: "amazon.png",
   TikTok: "tiktok.png",
   "Disney+": "disney-plus.png",
@@ -90,6 +91,7 @@ const SERVICE_DEFS = Object.freeze([
   { name: "Telegram", targets: [GROUP.proxy, "SG", "US", "JP", "Other"] },
   { name: "X", targets: [GROUP.proxy, "US", "JP", "SG", "Other"] },
   { name: "Cloudflare", targets: [GROUP.proxy, "DIRECT", "US", "JP", "SG"] },
+  { name: "Cloudflare CN", targets: ["DIRECT", GROUP.proxy, "US", "JP", "SG"] },
   { name: "Amazon", targets: [GROUP.proxy, "US", "JP", "SG", "DIRECT"] },
   { name: "TikTok", targets: [GROUP.proxy, "US", "JP", "SG", "Other"] },
   { name: "Disney+", targets: [GROUP.proxy, "US", "JP", "SG", "Other"] },
@@ -391,7 +393,7 @@ function buildRules() {
     "RULE-SET,RS_Telegram,Telegram",
     "RULE-SET,RS_TelegramIP,Telegram,no-resolve",
     "RULE-SET,RS_X,X",
-    "RULE-SET,RS_CloudflareCN,DIRECT",
+    "RULE-SET,RS_CloudflareCN,Cloudflare CN",
     "RULE-SET,RS_CNDomain,DIRECT",
     "RULE-SET,RS_Cloudflare,Cloudflare",
 
@@ -417,9 +419,9 @@ function buildRules() {
     // Catch non-CN AI chat domains not already claimed by a named service.
     "RULE-SET,RS_AIChat,Proxy",
 
-    "RULE-SET,RS_CNIP,DIRECT",
-    "RULE-SET,RS_GoogleIP,Google",
-    "RULE-SET,RS_CloudflareIP,Cloudflare",
+    "RULE-SET,RS_CNIP,DIRECT,no-resolve",
+    "RULE-SET,RS_GoogleIP,Google,no-resolve",
+    "RULE-SET,RS_CloudflareIP,Cloudflare,no-resolve",
 
     `MATCH,${GROUP.final}`,
   ];
