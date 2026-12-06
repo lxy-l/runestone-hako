@@ -7,6 +7,7 @@ node_modules/
 !.env.example
 
 .serena/
+.workbuddy/
 
 # Never commit local/private Clash or Hako profiles.
 private/
