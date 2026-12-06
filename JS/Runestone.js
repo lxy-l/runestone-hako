@@ -338,7 +338,8 @@ function buildRuleProviders() {
     RS_BiliIntl: domain("biliintl"),
     RS_AIChat: domain("category-ai-chat-!cn"),
     RS_Steam: domain("steam"),
-    RS_CNDomain: domain("cn"),
+    RS_STUN: domain("category-stun"),
+    RS_GeoCN: domain("geolocation-cn"),
     RS_CNIP: ip("cn"),
   };
 }
@@ -392,7 +393,15 @@ function buildRules() {
     "RULE-SET,RS_TelegramIP,Telegram,no-resolve",
     "RULE-SET,RS_X,X",
     "RULE-SET,RS_CloudflareCN,Cloudflare CN",
-    "RULE-SET,RS_CNDomain,DIRECT",
+
+    // Global-service categories must be classified before the broad CN fallback.
+    // geosite:cn contains blackberry.com and byte-test.com and would shadow them.
+    "RULE-SET,RS_STUN,Proxy",
+    "RULE-SET,RS_BiliIntl,BiliIntl",
+    "RULE-SET,RS_Bilibili,DIRECT",
+    "RULE-SET,RS_AIChat,Proxy",
+
+    "RULE-SET,RS_GeoCN,DIRECT",
     "RULE-SET,RS_Cloudflare,Cloudflare",
 
     "RULE-SET,RS_Netflix,Netflix",
@@ -411,15 +420,11 @@ function buildRules() {
 
     "RULE-SET,RS_Microsoft,Microsoft",
 
-    // No Bilibili group: the CN domain set already covers the mainland domains,
-    // so this only pins the handful of leftover Bilibili domains to DIRECT.
-    "RULE-SET,RS_BiliIntl,BiliIntl",
-    "RULE-SET,RS_Bilibili,DIRECT",
-
-    // Catch non-CN AI chat domains not already claimed by a named service.
-    "RULE-SET,RS_AIChat,Proxy",
-
-    "RULE-SET,RS_CNIP,DIRECT,no-resolve",
+    // CN geolocation is deliberately narrow. Domains outside it fall through to
+    // the CN IP rule, which needs DNS resolution to inspect the real destination.
+    "GEOIP,HK,DIRECT",
+    "GEOIP,TW,DIRECT",
+    "RULE-SET,RS_CNIP,DIRECT",
     "RULE-SET,RS_GoogleIP,Google,no-resolve",
     "RULE-SET,RS_CloudflareIP,Cloudflare,no-resolve",
 
