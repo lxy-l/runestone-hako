@@ -100,15 +100,14 @@ Specific services must precede broader overlapping rules:
 4. OpenAI / Anthropic
 5. YouTube / Google
 6. GitHub / Telegram / X
-7. Cloudflare CN domains
-8. STUN, BiliIntl, the leftover Bilibili domains and generic AI chat
-9. CN geolocation domains
-10. Cloudflare international domains
-11. streaming services
-12. Amazon / TikTok / Meta / Steam
-13. Microsoft
-14. HK/TW direct, CN IP direct, then Google / Cloudflare network IP routing
-15. `MATCH,Final`
+7. Cloudflare CN domains and CN domain rules, then Cloudflare international domains
+8. streaming services
+9. Amazon / TikTok / Meta / Steam
+10. Microsoft
+11. BiliIntl, then the leftover Bilibili domains direct
+12. generic AI chat fallback
+13. CN IP direct, then Google / Cloudflare network IP routing
+14. `MATCH,Final`
 
 Important guarantees:
 
@@ -118,20 +117,15 @@ Important guarantees:
 - PrimeVideo before Amazon
 - BiliIntl before the Bilibili domain rule, which only pins the remaining Bilibili domains to `DIRECT`
 - Named AI services before generic AI chat fallback
-- STUN, BiliIntl, leftover Bilibili domains and generic AI chat precede the CN geolocation fallback
 - Cloudflare international service domains and IPs use `Cloudflare`; `cloudflare@cn` domains use the separate `Cloudflare CN` group, whose first choice is `DIRECT`
-- CN domain direct uses `geosite:geolocation-cn`, not `geosite:cn`; the latter is a broad association list containing foreign-owned domains such as `blackberry.com` and `byte-test.com`
-- CN IP matching resolves the destination domain so the real IP is inspected; HK and TW destinations are direct as well
-- Google and Cloudflare network IP rules keep `no-resolve` to avoid initiating DNS lookups just to match an IP range
-- `cloudflare@cn` covers Cloudflare's own China-related domains, not every customer domain behind its CDN; CN site classification comes from the geolocation-cn domain set or explicit domain rules
+- CN, Google and Cloudflare IP rules use `no-resolve` so those rules do not initiate DNS lookups just to match an IP range
+- `cloudflare@cn` covers Cloudflare's own China-related domains, not every customer domain behind its CDN; CN site classification comes from the CN domain set or explicit domain rules
 - Cloudflare CDN uses anycast, so its shared destination IPs do not identify which edge location will serve a connection
 - Google IP routing also matches Google Cloud frontends, including GCP Anycast load balancers; the published Google IP set is not specific to load balancers
 
 ## Rule providers
 
 MRS from MetaCubeX/meta-rules-dat is preferred for domain/ipcidr providers.
-CN domains use `geosite:geolocation-cn` and STUN endpoints use
-`geosite:category-stun`, both from upstream data.
 
 Emby uses a small self-hosted classical rule file to retain domain-keyword
 matching for self-hosted servers. MetaCubeX now also provides

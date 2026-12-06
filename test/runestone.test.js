@@ -151,24 +151,15 @@ function ruleIndex(prefix) {
   assert(ruleIndex("DOMAIN-SUFFIX,push.apple.com") < ruleIndex("RULE-SET,RS_Apple,"));
   assert(ruleIndex("RULE-SET,RS_YouTube,") < ruleIndex("RULE-SET,RS_Google,"));
   assert(ruleIndex("RULE-SET,RS_PrimeVideo,") < ruleIndex("RULE-SET,RS_Amazon,"));
-  // Global categories and named services must be classified before the narrow
-  // geolocation-cn fallback. The old geosite:cn catch-all shadowed all of them.
-  assert(ruleIndex("RULE-SET,RS_STUN,") < ruleIndex("RULE-SET,RS_GeoCN,"));
-  assert(ruleIndex("RULE-SET,RS_BiliIntl,") < ruleIndex("RULE-SET,RS_GeoCN,"));
-  assert(ruleIndex("RULE-SET,RS_AIChat,") < ruleIndex("RULE-SET,RS_GeoCN,"));
-  assert(ruleIndex("RULE-SET,RS_GeoCN,") < ruleIndex("RULE-SET,RS_CNIP,"));
-  assert(buildRules().includes("GEOIP,HK,DIRECT"));
-  assert(buildRules().includes("GEOIP,TW,DIRECT"));
-  assert(!buildRules().includes("RULE-SET,RS_CNIP,DIRECT,no-resolve"));
+  // RS_CNDomain is the CN catch-all and sits above the service rules, so a
+  // service group only ever sees traffic that cn itself did not claim.
+  assert(ruleIndex("RULE-SET,RS_CNDomain,") < ruleIndex("RULE-SET,RS_Bilibili,"));
   assert.equal(buildRules().at(-1), "MATCH,Final");
 }
 
 {
   const providers = buildRuleProviders();
   assert(providers.RS_Google);
-  assert(providers.RS_STUN);
-  assert(providers.RS_GeoCN);
-  assert(!providers.RS_CNDomain);
   assert(providers.RS_OpenAI);
   assert(providers.RS_Anthropic);
   assert(!providers.RS_AI);
@@ -213,8 +204,6 @@ function ruleIndex(prefix) {
   const providers = clashVergeApi.buildRuleProviders();
   assert.equal(providers.RS_AppleIP.behavior, "ipcidr");
   assert.match(providers.RS_AppleIP.url, /meta-rules-dat\/meta\/geo-lite\/geoip\/apple\.mrs$/);
-  assert.match(providers.RS_GeoCN.url, /meta-rules-dat\/meta\/geo\/geosite\/geolocation-cn\.mrs$/);
-  assert.match(providers.RS_STUN.url, /meta-rules-dat\/meta\/geo\/geosite\/category-stun\.mrs$/);
   assert.deepEqual(Object.keys(providers), Object.keys(buildRuleProviders()));
 }
 

@@ -86,21 +86,15 @@ domains containing `emby`:
 
 `rules/emby.yaml`
 
-CN direct routing uses `geosite:geolocation-cn` rather than the much broader
-`geosite:cn`, which contains foreign-owned domains such as `blackberry.com` and
-`byte-test.com`. STUN endpoints use `geosite:category-stun`. Domains outside
-`geolocation-cn` are classified by their resolved IP: HK and TW are direct, and
-`RS_CNIP` resolves the destination so the real IP can match.
-
 Important ordering guarantees:
 
 - Apple Push before Apple
 - Apple AI exceptions and Apple Intelligence before general Apple
 - YouTube before Google
 - PrimeVideo before Amazon
-- STUN, BiliIntl, leftover Bilibili domains and generic AI chat before the CN geolocation fallback
+- BiliIntl before the Bilibili domain rule, which only pins the remaining Bilibili domains to `DIRECT`
 - Named AI services before the generic AI chat fallback
-- CN geolocation before CN IP matching, then `MATCH,Final`
+- `MATCH,Final`
 
 ## Icons
 
