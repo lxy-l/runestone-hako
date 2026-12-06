@@ -1,4 +1,4 @@
-// Version: 20261206.165240000.0
+// Version: 20261206.182600000.0
 // Clash Verge Rev Extended Script; supports inline proxies and proxy-providers.
 "use strict";
 
