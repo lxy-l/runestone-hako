@@ -70,7 +70,6 @@ Apple Push also lists each available region for direct selection. `APNs-Fallback
 - PrimeVideo
 - Bahamut
 - BiliIntl
-- Bilibili
 - Steam
 
 Gemini stays inside the Google policy rather than creating another visible group.
@@ -93,7 +92,7 @@ Important ordering guarantees:
 - Apple AI exceptions and Apple Intelligence before general Apple
 - YouTube before Google
 - PrimeVideo before Amazon
-- BiliIntl before Bilibili; Bilibili before CN direct rules
+- BiliIntl before the Bilibili domain rule, which only pins the remaining Bilibili domains to `DIRECT`
 - Named AI services before the generic AI chat fallback
 - `MATCH,Final`
 

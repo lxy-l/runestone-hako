@@ -5,7 +5,7 @@ const SETTINGS = Object.freeze({
   testUrl: "https://www.gstatic.com/generate_204",
   testInterval: 300,
   testTimeout: 5000,
-  testTolerance: 50,
+  testTolerance: 120,
   ruleInterval: 86400,
 });
 
@@ -75,7 +75,6 @@ const ICONS = Object.freeze({
   HBO: "hbo.png",
   PrimeVideo: "prime-video.png",
   Bahamut: "bahamut.png",
-  Bilibili: "bilibili.png",
   Steam: "steam.png",
 });
 
@@ -104,7 +103,6 @@ const SERVICE_DEFS = Object.freeze([
   { name: "PrimeVideo", targets: [GROUP.proxy, "US", "JP", "SG", "Other"] },
   { name: "Bahamut", targets: ["CN", "JP", "SG", GROUP.proxy] },
   { name: "BiliIntl", targets: ["SG", "JP", GROUP.proxy] },
-  { name: "Bilibili", targets: ["DIRECT", "CN", GROUP.proxy] },
   { name: "Steam", targets: ["DIRECT", GROUP.proxy, "US", "JP", "SG"] },
 ]);
 
@@ -413,8 +411,10 @@ function buildRules() {
 
     "RULE-SET,RS_Microsoft,Microsoft",
 
+    // No Bilibili group: the CN domain set already covers the mainland domains,
+    // so this only pins the handful of leftover Bilibili domains to DIRECT.
     "RULE-SET,RS_BiliIntl,BiliIntl",
-    "RULE-SET,RS_Bilibili,Bilibili",
+    "RULE-SET,RS_Bilibili,DIRECT",
 
     // Catch non-CN AI chat domains not already claimed by a named service.
     "RULE-SET,RS_AIChat,Proxy",

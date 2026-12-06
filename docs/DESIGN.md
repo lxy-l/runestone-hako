@@ -85,7 +85,7 @@ Named service rules precede the generic AI chat fallback, which routes to
 
 Other visible service groups are Microsoft, GitHub, Telegram, X, Cloudflare,
 Cloudflare CN, Amazon, TikTok, Disney+, Spotify, Meta, Emby, YouTube, Netflix,
-HBO, PrimeVideo, Bahamut, BiliIntl, Bilibili and Steam.
+HBO, PrimeVideo, Bahamut, BiliIntl and Steam.
 
 Service groups keep service-specific target choices and also include `CN`
 whenever the `CN` region group exists.
@@ -104,7 +104,7 @@ Specific services must precede broader overlapping rules:
 8. streaming services
 9. Amazon / TikTok / Meta / Steam
 10. Microsoft
-11. BiliIntl / Bilibili
+11. BiliIntl, then the leftover Bilibili domains direct
 12. generic AI chat fallback
 13. CN IP direct, then Google / Cloudflare network IP routing
 14. `MATCH,Final`
@@ -115,7 +115,7 @@ Important guarantees:
 - Apple AI exceptions and Apple Intelligence before general Apple
 - YouTube before Google
 - PrimeVideo before Amazon
-- BiliIntl before Bilibili and CN direct rules
+- BiliIntl before the Bilibili domain rule, which only pins the remaining Bilibili domains to `DIRECT`
 - Named AI services before generic AI chat fallback
 - Cloudflare international service domains and IPs use `Cloudflare`; `cloudflare@cn` domains use the separate `Cloudflare CN` group, whose first choice is `DIRECT`
 - CN, Google and Cloudflare IP rules use `no-resolve` so those rules do not initiate DNS lookups just to match an IP range

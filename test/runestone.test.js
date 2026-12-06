@@ -143,14 +143,17 @@ function ruleIndex(prefix) {
 {
   const output = main({ proxies: [proxy("US-01")] });
   assert.deepEqual(groupByName(output, "OpenAI").proxies, ["US", "Proxy"]);
-  assert.deepEqual(groupByName(output, "Bilibili").proxies, ["DIRECT", "Proxy"]);
+  assert(!output["proxy-groups"].some((group) => group.name === "Bilibili"));
+  assert(buildRules().includes("RULE-SET,RS_Bilibili,DIRECT"));
 }
 
 {
   assert(ruleIndex("DOMAIN-SUFFIX,push.apple.com") < ruleIndex("RULE-SET,RS_Apple,"));
   assert(ruleIndex("RULE-SET,RS_YouTube,") < ruleIndex("RULE-SET,RS_Google,"));
   assert(ruleIndex("RULE-SET,RS_PrimeVideo,") < ruleIndex("RULE-SET,RS_Amazon,"));
-  assert(ruleIndex("RULE-SET,RS_Bilibili,") < ruleIndex("RULE-SET,RS_CNDomain,"));
+  // RS_CNDomain is the CN catch-all and sits above the service rules, so a
+  // service group only ever sees traffic that cn itself did not claim.
+  assert(ruleIndex("RULE-SET,RS_CNDomain,") < ruleIndex("RULE-SET,RS_Bilibili,"));
   assert.equal(buildRules().at(-1), "MATCH,Final");
 }
 
