@@ -3,6 +3,11 @@ name: sync-version
 on:
   push:
     branches: [main]
+    # A version only means something when the thing that runs changed. Docs,
+    # tests, examples and CI edits no longer bump it.
+    paths:
+      - "JS/**/*.js"
+      - "rules/**"
   workflow_dispatch:
 
 permissions:
@@ -14,6 +19,9 @@ concurrency:
 
 jobs:
   sync:
+    # The bot's own commit touches JS/Stele.js, so without this guard every
+    # change would run the job twice — the second time only to find nothing to do.
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,8 +39,14 @@ jobs:
           for attempt in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
+            # Version derives from the newest commit that actually touched the
+            # script or its rule data, not merely the newest commit on main.
             version_source="$(git log origin/main -1 --format='%H %cI' \
-              --invert-grep --grep='^chore: sync timestamp version$')"
+              --invert-grep --grep='^chore: sync timestamp version$' -- JS rules)"
+            if [ -z "$version_source" ]; then
+              version_source="$(git log origin/main -1 --format='%H %cI' \
+                --invert-grep --grep='^chore: sync timestamp version$')"
+            fi
             export VERSION_REF="${version_source%% *}"
             export VERSION_TIMESTAMP="${version_source#* }"
             node scripts/update-version.mjs

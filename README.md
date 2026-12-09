@@ -199,11 +199,16 @@ npm run check
 
 ## Version
 
-The `sync-version` GitHub Actions workflow updates the version after pushes to
-`main`, using the latest source commit time converted to Asia/Shanghai. It
-synchronizes `package.json`, the script header, and the README's immutable
-commit URL, then creates a bot commit. Run `npm run version:auto` to update it
-manually using the current time and current commit SHA.
+The version is `YYYY.MM.DD.HHMM` in Asia/Shanghai — `2026.12.09.2131` reads as
+9 December 2026, 21:31, and sorts chronologically as a string. It comes from the
+committer time of the newest commit that touched `JS/` or `rules/`, so it tracks
+the script rather than the repository's last idle edit.
+
+`sync-version` runs only when a push to `main` changes `JS/**/*.js` or
+`rules/**`, and it never runs on its own commits. It synchronizes `package.json`,
+the script header, and the README's immutable commit URL, then pushes a bot
+commit. Run `npm run version:auto` to do the same by hand using the current time
+and current commit SHA.
 
 ## References
 

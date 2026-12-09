@@ -26,12 +26,13 @@ const parts = new Intl.DateTimeFormat("en-US-u-nu-latn", {
   day: "2-digit",
   hour: "2-digit",
   minute: "2-digit",
-  second: "2-digit",
-  fractionalSecondDigits: 3,
   hourCycle: "h23",
 }).formatToParts(timestampDate);
 const timestamp = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-const version = `${timestamp.year}${timestamp.month}${timestamp.day}.${timestamp.hour}${timestamp.minute}${timestamp.second}${timestamp.fractionalSecond}.0`;
+// YYYY.MM.DD.HHMM: reads as a date and a time, and sorts chronologically as a
+// string. Sub-minute precision was dropped on purpose — the extra digits never
+// told anyone anything, and a version only has to change when the script does.
+const version = `${timestamp.year}.${timestamp.month}.${timestamp.day}.${timestamp.hour}${timestamp.minute}`;
 
 async function replaceIfChanged(filePath, pattern, label, makeReplacement) {
   const absolutePath = path.join(root, filePath);
