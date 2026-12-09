@@ -1,4 +1,4 @@
-// Version: 20261206.183132000.0
+// Version: 2026.12.09.2132
 // Stele for Hako — routing-only post-merge override.
 //
 // Owns:    proxy-groups, rule-providers, rules.

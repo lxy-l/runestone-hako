@@ -20,6 +20,13 @@ assert.equal(
   steleSource.split(/\r?\n/, 1)[0],
   `// Version: ${packageJson.version}`,
 );
+// update-version.mjs owns the format; lock it here so a hand edit cannot drift
+// back to the old run-on timestamp.
+assert.match(
+  packageJson.version,
+  /^\d{4}\.\d{2}\.\d{2}\.\d{4}$/,
+  `version should read as YYYY.MM.DD.HHMM, got ${packageJson.version}`,
+);
 // update-version.mjs rewrites the README pin to a commit SHA, so accept a tag or a SHA.
 assert.match(
   readme,
