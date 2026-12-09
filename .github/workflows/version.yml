@@ -36,7 +36,7 @@ jobs:
             export VERSION_REF="${version_source%% *}"
             export VERSION_TIMESTAMP="${version_source#* }"
             node scripts/update-version.mjs
-            git add -- package.json JS/Runestone.js README.md
+            git add -- package.json JS/Stele.js README.md
 
             if git diff --cached --quiet; then
               echo "Version metadata is already current."

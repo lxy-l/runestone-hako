@@ -1,12 +1,16 @@
-# Runestone for Hako / Mihomo
+# Stele for Hako / Mihomo
 
 Routing-only post-merge override for **Hako + Mihomo/Clash**.
 
-Runestone keeps the incoming network layer intact and rebuilds only:
+Stele keeps the incoming network layer intact and rebuilds only:
 
 - `proxy-groups`
 - `rule-providers`
 - `rules`
+
+The name is the point: a stele is an inscribed slab that carries its text and
+never touches the ground it stands on. The routing policy is carved here; DNS,
+TUN and the proxy list are left to the profile that owns them.
 
 ## v2 policy model
 
@@ -128,7 +132,7 @@ Region flags use flag-icons. Brand SVGs primarily come from Dashboard Icons, wit
 Use the post-merge script:
 
 ```text
-https://raw.githubusercontent.com/lxy-l/runestone-hako/main/JS/Runestone.js
+https://raw.githubusercontent.com/lxy-l/stele/main/JS/Stele.js
 ```
 
 After importing a new version, or after changing the profile's DNS settings,
@@ -163,7 +167,7 @@ Both can coexist. A region group keeps its inline members and adds provider memb
 For an immutable pin, use a commit SHA instead of `main`, for example:
 
 ```text
-https://raw.githubusercontent.com/lxy-l/runestone-hako/6d292ea7d4ec139bd215af08d8fe9e58a5edb6b6/JS/Runestone.js
+https://raw.githubusercontent.com/lxy-l/stele/6d292ea7d4ec139bd215af08d8fe9e58a5edb6b6/JS/Stele.js
 ```
 
 ## Security

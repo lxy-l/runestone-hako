@@ -14,7 +14,7 @@ while IFS= read -r -d '' src; do
   if [[ "$name" == "apple-intelligence" || "$name" == "microsoft" ]]; then
     size=288
   fi
-  tmp="$(mktemp "${TMPDIR:-/tmp}/runestone-icon.XXXXXX.svg")"
+  tmp="$(mktemp "${TMPDIR:-/tmp}/stele-icon.XXXXXX.svg")"
   python3 "$ROOT/scripts/square-svg.py" "$src" "$tmp" "$size"
   rsvg-convert \
     --width="$size" \

@@ -1,5 +1,5 @@
 // Version: 20261206.183132000.0
-// Runestone for Hako — routing-only post-merge override.
+// Stele for Hako — routing-only post-merge override.
 //
 // Owns:    proxy-groups, rule-providers, rules.
 // Touches: proxies, only to rename duplicate node names.
@@ -38,7 +38,7 @@ const SETTINGS = Object.freeze({
   providerFormat: "mrs",
 });
 
-const REPO_BASE = "https://raw.githubusercontent.com/lxy-l/runestone-hako/main";
+const REPO_BASE = "https://raw.githubusercontent.com/lxy-l/stele/main";
 const ICON_BASE = `${REPO_BASE}/assets/icons/png`;
 const RULE_BASE = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta";
 
@@ -692,7 +692,7 @@ function validateRules(rules, groups, ruleProviders) {
 function normalizeProxies(value, allowEmpty) {
   if (!Array.isArray(value) || value.length === 0) {
     if (allowEmpty) return [];
-    throw new Error("No merged proxies found. Runestone must execute after Hako merges node sources.");
+    throw new Error("No merged proxies found. Stele must execute after Hako merges node sources.");
   }
 
   // Shallow-copy each node: renaming a duplicate must not mutate the profile
@@ -732,7 +732,7 @@ function resolveDuplicateNames(proxies) {
     }
     const candidate = `${base} (${suffix})`;
 
-    console.warn(`[Runestone] duplicate node name ${JSON.stringify(base)}, renamed to ${JSON.stringify(candidate)}`);
+    console.warn(`[Stele] duplicate node name ${JSON.stringify(base)}, renamed to ${JSON.stringify(candidate)}`);
     proxy.name = candidate;
     used.add(candidate);
   }

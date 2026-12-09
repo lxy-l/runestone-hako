@@ -11,19 +11,19 @@ const {
   GROUP,
   ICONS,
   SERVICE_DEFS,
-} = require("../JS/Runestone.js");
+} = require("../JS/Stele.js");
 
-const runestoneSource = fs.readFileSync(require.resolve("../JS/Runestone.js"), "utf8");
+const steleSource = fs.readFileSync(require.resolve("../JS/Stele.js"), "utf8");
 const readme = fs.readFileSync(require.resolve("../README.md"), "utf8");
 
 assert.equal(
-  runestoneSource.split(/\r?\n/, 1)[0],
+  steleSource.split(/\r?\n/, 1)[0],
   `// Version: ${packageJson.version}`,
 );
 // update-version.mjs rewrites the README pin to a commit SHA, so accept a tag or a SHA.
 assert.match(
   readme,
-  /raw\.githubusercontent\.com\/lxy-l\/runestone-hako\/(?:v[^/\s]+|[0-9a-f]{40})\/JS\/Runestone\.js/,
+  /raw\.githubusercontent\.com\/lxy-l\/stele\/(?:v[^/\s]+|[0-9a-f]{40})\/JS\/Stele\.js/,
 );
 
 function proxy(name, extra = {}) {
@@ -153,7 +153,7 @@ function ruleIndex(prefix) {
   assert.equal(providers.RS_AppleIP.behavior, "ipcidr");
   assert.match(providers.RS_AppleIP.url, /meta-rules-dat\/meta\/geo-lite\/geoip\/apple\.mrs$/);
   assert.equal(providers.RS_Emby.behavior, "classical");
-  assert.match(providers.RS_Emby.url, /^https:\/\/raw\.githubusercontent\.com\/lxy-l\/runestone-hako\/main\/rules\/emby\.yaml$/);
+  assert.match(providers.RS_Emby.url, /^https:\/\/raw\.githubusercontent\.com\/lxy-l\/stele\/main\/rules\/emby\.yaml$/);
   for (const [name, provider] of Object.entries(providers)) {
     if (name === "RS_Emby") continue;
     assert.match(provider.url, /^https:\/\/raw\.githubusercontent\.com\/MetaCubeX\/meta-rules-dat\/meta\//);
@@ -164,7 +164,7 @@ function ruleIndex(prefix) {
   const output = main({ proxies: [proxy("US-01"), proxy("JP-01"), proxy("SG-01"), proxy("CN-01"), proxy("DE-01")] });
   for (const group of output["proxy-groups"]) {
     if (!ICONS[group.name]) continue;
-    assert.match(group.icon, /^https:\/\/raw\.githubusercontent\.com\/lxy-l\/runestone-hako\/main\/assets\/icons\/png\/.+\.png$/);
+    assert.match(group.icon, /^https:\/\/raw\.githubusercontent\.com\/lxy-l\/stele\/main\/assets\/icons\/png\/.+\.png$/);
   }
 }
 
@@ -309,4 +309,4 @@ assert.throws(
   /dangling dialer-proxy/,
 );
 
-console.log("Runestone tests passed");
+console.log("Stele tests passed");

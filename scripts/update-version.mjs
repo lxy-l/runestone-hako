@@ -53,7 +53,7 @@ await replaceIfChanged(
 );
 
 await replaceIfChanged(
-  "JS/Runestone.js",
+  "JS/Stele.js",
   /^\/\/ Version: [^\r\n]+/,
   "version header",
   () => `// Version: ${version}`,
@@ -61,8 +61,8 @@ await replaceIfChanged(
 
 await replaceIfChanged(
   "README.md",
-  /(https:\/\/raw\.githubusercontent\.com\/lxy-l\/runestone-hako\/)(?:v[^/\s]+|[0-9a-f]{40})(\/JS\/Runestone\.js)/i,
-  "pinned Runestone.js URL",
+  /(https:\/\/raw\.githubusercontent\.com\/lxy-l\/stele\/)(?:v[^/\s]+|[0-9a-f]{40})(\/JS\/Stele\.js)/i,
+  "pinned Stele.js URL",
   (_match, prefix, suffix) => `${prefix}${versionRef}${suffix}`,
 );
 

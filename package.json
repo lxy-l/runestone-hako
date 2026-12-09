@@ -1,11 +1,11 @@
 {
-  "name": "runestone-hako",
+  "name": "stele",
   "version": "20261206.183132000.0",
   "private": true,
   "description": "Routing-only Hako/Mihomo post-merge configuration",
   "scripts": {
-    "test": "node test/runestone.test.js",
-    "check": "node --check JS/Runestone.js && node --check test/runestone.test.js",
+    "test": "node test/stele.test.js",
+    "check": "node --check JS/Stele.js && node --check test/stele.test.js",
     "icons": "bash scripts/generate-icons.sh",
     "version:auto": "node scripts/update-version.mjs"
   },

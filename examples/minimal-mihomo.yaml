@@ -1,6 +1,6 @@
 # Minimal standalone Mihomo example.
 #
-# This file is intentionally small. It is NOT required when Runestone.js is
+# This file is intentionally small. It is NOT required when Stele.js is
 # used as a Hako post-merge script; Hako should supply the real proxies.
 # Never commit a real subscription URL or credential to a public repository.
 

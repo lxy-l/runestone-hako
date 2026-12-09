@@ -1,11 +1,11 @@
-# Runestone v2 design
+# Stele v2 design
 
 ## Scope
 
-Runestone is a routing-only Hako/Mihomo post-merge transform.
+Stele is a routing-only Hako/Mihomo post-merge transform.
 
 The incoming profile remains authoritative for DNS, TUN, listeners, controller,
-proxy providers and real proxy nodes. Runestone rebuilds only policy groups,
+proxy providers and real proxy nodes. Stele rebuilds only policy groups,
 rule providers and routing rules.
 
 ## Core groups
@@ -153,7 +153,7 @@ it. Apple AI and Microsoft icons use a 288×288 canvas at twice the default
 
 ## Preserving dialer-proxy dependencies
 
-Original groups are not blindly retained. Runestone computes the dependency
+Original groups are not blindly retained. Stele computes the dependency
 closure of groups referenced by proxy `dialer-proxy` fields and preserves only
 those required groups.
 
@@ -162,7 +162,7 @@ profile.
 
 ## Validation
 
-Runestone validates:
+Stele validates:
 
 - merged proxies (an empty `proxies` list is allowed when `proxy-providers` exist)
 - duplicate proxy names — later duplicates are renamed with a ` (2)` suffix
@@ -182,13 +182,13 @@ Four leaks matter, and each has exactly one owner:
 | Leak | Mechanism | Owner |
 | --- | --- | --- |
 | DNS query | plaintext `:53` sent to the ISP resolver | incoming profile — fake-ip plus no `system` resolver |
-| DNS bypass | app speaks DoT/DoQ on `:853` | Runestone — `DST-PORT,853,REJECT` |
-| WebRTC | STUN reveals the real public IP | Runestone — `WebRTC` group |
+| DNS bypass | app speaks DoT/DoQ on `:853` | Stele — `DST-PORT,853,REJECT` |
+| WebRTC | STUN reveals the real public IP | Stele — `WebRTC` group |
 | Route bypass | socket bound to the physical interface | incoming profile — `tun.strict-route` |
 
 DNS stays in the profile. With fake-ip the client never receives a real address
 for a blocked domain, and the name is resolved by the proxy exit instead, so no
-local query exists to leak. Runestone must never add DNS settings: two owners
+local query exists to leak. Stele must never add DNS settings: two owners
 for one section is how a leak comes back.
 
 WebRTC cannot rely on sniffing — STUN carries no SNI, so it is matched by port.
