@@ -8,9 +8,25 @@ Stele keeps the incoming network layer intact and rebuilds only:
 - `rule-providers`
 - `rules`
 
-The name is the point: a stele is an inscribed slab that carries its text and
-never touches the ground it stands on. The routing policy is carved here; DNS,
-TUN and the proxy list are left to the profile that owns them.
+## About the name
+
+A *stele* is a standing slab of stone that carries an inscription meant to
+outlast the people who carved it — a law code, a decree, a boundary record. Two
+things define the object: the text faces outward to be read and compared, and
+the base stays buried in the ground, untouched. The stone never rearranges its
+own foundation in order to display its message.
+
+That is the contract this script keeps. Groups, rule-providers and rules are the
+inscription: explicit, reproducible, meant to be read, diffed and pinned to a
+commit. `dns`, `tun`, `sniffer`, `listeners`, `controller` and `proxy-providers`
+are the ground: they belong to the incoming profile and are never rewritten
+here. A stele that edits its own base is no longer a stele — and two owners for
+one section is exactly how a leak comes back.
+
+The name is also lineage. This script was `Runestone`; same family of carved
+stone, a sharper fit for a job that only marks the path and never paves it. If
+you imported the old URL, replace it with `JS/Stele.js` — the pinned URL moved
+with the rename.
 
 ## v2 policy model
 
