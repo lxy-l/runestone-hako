@@ -164,14 +164,43 @@ profile.
 
 Runestone validates:
 
-- non-empty merged proxies
-- duplicate proxy names
+- merged proxies (an empty `proxies` list is allowed when `proxy-providers` exist)
+- duplicate proxy names — later duplicates are renamed with a ` (2)` suffix
+  instead of rejecting the whole profile; the core keys proxies by name and
+  keeps only the last one, so failing here would leave the device with nothing
 - generated group-name collisions
 - preserved-group collisions
 - dangling `dialer-proxy`
 - missing group members
 - missing rule providers
 - missing rule targets
+
+## Leak model
+
+Four leaks matter, and each has exactly one owner:
+
+| Leak | Mechanism | Owner |
+| --- | --- | --- |
+| DNS query | plaintext `:53` sent to the ISP resolver | incoming profile — fake-ip plus no `system` resolver |
+| DNS bypass | app speaks DoT/DoQ on `:853` | Runestone — `DST-PORT,853,REJECT` |
+| WebRTC | STUN reveals the real public IP | Runestone — `WebRTC` group |
+| Route bypass | socket bound to the physical interface | incoming profile — `tun.strict-route` |
+
+DNS stays in the profile. With fake-ip the client never receives a real address
+for a blocked domain, and the name is resolved by the proxy exit instead, so no
+local query exists to leak. Runestone must never add DNS settings: two owners
+for one section is how a leak comes back.
+
+WebRTC cannot rely on sniffing — STUN carries no SNI, so it is matched by port.
+The guards run after the private/LAN DIRECT rules and before every DIRECT rule
+that can capture public traffic, because `RS_CNIP` or `MATCH,DIRECT` would
+otherwise claim the flow and expose the real public IP. The `WebRTC` group
+holds region groups only, so a DIRECT selection on `Proxy` or `Final` cannot
+undo the protection.
+
+When no region group exists the guards and the group are both dropped: without
+nodes the profile is returned untouched, and there is no proxy to leak through
+in the first place.
 
 ## Security
 

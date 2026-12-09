@@ -46,6 +46,15 @@ Apple Push
 Apple Push also lists each available region for direct selection. `APNs-Fallback` checks
 `CN -> US -> JP -> SG -> Other -> DIRECT` in order and uses Mihomo `fallback`.
 
+### WebRTC
+
+`WebRTC` exposes the region groups only, never `DIRECT`. STUN (`3478/5349/19302`)
+and any `stun` keyword are routed here, and `DST-PORT,853` is rejected so an app
+cannot bypass the hijacked system resolver with DoT/DoQ. The guards sit after
+the private/LAN DIRECT rules (a resolver on the LAN must keep working) and
+before every DIRECT rule that can capture public traffic; with no region group
+they are dropped entirely.
+
 ### Services
 
 - Apple
@@ -122,28 +131,34 @@ Use the post-merge script:
 https://raw.githubusercontent.com/lxy-l/runestone-hako/main/JS/Runestone.js
 ```
 
-## Clash Verge Rev usage
+After importing a new version, or after changing the profile's DNS settings,
+clear both caches in Hako (工具 → DNS 查询 → 清 DNS 缓存 / 清 Fake-IP 缓存).
+A stale fake-ip mapping keeps sending a domain to the old destination even
+though the rules already changed.
 
-Use the Clash Verge Rev compatible script in the target subscription's **Extended Script**:
+`SETTINGS.providerFormat` selects the rule-provider format. It defaults to
+`mrs`; set it to `yaml` for cores that predate the `format` field, which would
+otherwise load every rule set empty and drop everything to `MATCH`.
 
-```text
-https://raw.githubusercontent.com/lxy-l/runestone-hako/main/JS/Runestone.ClashVerge.js
-```
+### What it leaves alone
 
-It provides the same groups, rules, rule-providers, icons and reference checks as `JS/Runestone.js`, including the Apple IP rule set.
+The script never rewrites `dns`, `tun`, `sniffer`, `listeners`, `controller` or
+`proxy-providers`: the incoming profile stays authoritative for the network
+layer, and only `mode`, `profile`, `proxies` (solely to rename duplicate node
+names), `proxy-groups`, `rule-providers` and `rules` are replaced. A standalone
+Mihomo template such as `examples/minimal-mihomo.yaml` splits DNS by domain: CN
+and private names use local resolvers, while other names use Cloudflare DoH
+through the proxy rules. The client still needs to capture system DNS;
+applications that use their own DoH can bypass Mihomo's DNS listener.
 
-The post-merge scripts leave the incoming `dns` section unchanged. The two
-standalone Mihomo templates split DNS by domain: CN and private names use local
-resolvers, while other names use Cloudflare DoH through the proxy rules. The
-client still needs to capture system DNS; applications that use their own DoH
-can bypass Mihomo's DNS listener.
+### Node sources
 
 Node sources are handled in two ways:
 
 - Inline `proxies` are bucketed by name in JavaScript.
 - `proxy-providers` are matched with Mihomo `filter` / `exclude-filter`, because the script cannot read remote node lists.
 
-Both can coexist. A region group keeps its inline members and adds provider members, so provider nodes do not disappear when a profile also ships inline nodes. Provider filters follow the same first-match-wins order as inline bucketing (`CN -> US -> JP -> SG -> Other`), so a node tagged for several regions lands in exactly one group. Custom `DIRECT` rules from the incoming profile are preserved ahead of the generated rules, and a config with neither `proxies` nor `proxy-providers` is returned unchanged.
+Both can coexist. A region group keeps its inline members and adds provider members, so provider nodes do not disappear when a profile also ships inline nodes. Provider filters follow the same first-match-wins order as inline bucketing (`CN -> US -> JP -> SG -> Other`), so a node tagged for several regions lands in exactly one group. `exclude-filter` needs a Mihomo build that supports it; older cores ignore the key, and the region groups then overlap instead of following first-match-wins. Groups built from providers are `select` rather than `url-test`: probing an entire provider pool on a phone costs more than it returns, and the inline path still auto-selects. The incoming profile's rule list is replaced wholesale, so its own `DIRECT` exceptions do not survive. A profile with neither `proxies` nor `proxy-providers` is rejected instead of emitted as empty groups; a profile whose nodes are all info entries is returned unchanged.
 
 For an immutable pin, use a commit SHA instead of `main`, for example:
 
@@ -166,7 +181,7 @@ npm run check
 
 The `sync-version` GitHub Actions workflow updates the version after pushes to
 `main`, using the latest source commit time converted to Asia/Shanghai. It
-synchronizes `package.json`, both script headers, and the README's immutable
+synchronizes `package.json`, the script header, and the README's immutable
 commit URL, then creates a bot commit. Run `npm run version:auto` to update it
 manually using the current time and current commit SHA.
 

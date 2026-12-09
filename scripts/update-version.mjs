@@ -52,14 +52,12 @@ await replaceIfChanged(
   (_match, prefix, suffix) => `${prefix}${version}${suffix}`,
 );
 
-for (const filePath of ["JS/Runestone.js", "JS/Runestone.ClashVerge.js"]) {
-  await replaceIfChanged(
-    filePath,
-    /^\/\/ Version: [^\r\n]+/,
-    "version header",
-    () => `// Version: ${version}`,
-  );
-}
+await replaceIfChanged(
+  "JS/Runestone.js",
+  /^\/\/ Version: [^\r\n]+/,
+  "version header",
+  () => `// Version: ${version}`,
+);
 
 await replaceIfChanged(
   "README.md",

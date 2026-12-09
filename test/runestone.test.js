@@ -2,36 +2,22 @@
 
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const vm = require("node:vm");
 const packageJson = require("../package.json");
 const {
   main,
   buildRules,
   buildRuleProviders,
+  buildRegionFilters,
   GROUP,
   ICONS,
   SERVICE_DEFS,
 } = require("../JS/Runestone.js");
 
 const runestoneSource = fs.readFileSync(require.resolve("../JS/Runestone.js"), "utf8");
-const clashVergeSource = fs.readFileSync(require.resolve("../JS/Runestone.ClashVerge.js"), "utf8");
 const readme = fs.readFileSync(require.resolve("../README.md"), "utf8");
-const clashVergeContext = {};
-vm.createContext(clashVergeContext);
-vm.runInContext(
-  `${clashVergeSource}
-this.clashVergeApi = { main, buildRules, buildRuleProviders, buildRegionFilters, preserveCustomDirectRules };`,
-  clashVergeContext,
-);
-const clashVergeApi = clashVergeContext.clashVergeApi;
-const clashVergeMain = clashVergeApi.main;
 
 assert.equal(
   runestoneSource.split(/\r?\n/, 1)[0],
-  `// Version: ${packageJson.version}`,
-);
-assert.equal(
-  clashVergeSource.split(/\r?\n/, 1)[0],
   `// Version: ${packageJson.version}`,
 );
 // update-version.mjs rewrites the README pin to a commit SHA, so accept a tag or a SHA.
@@ -163,6 +149,9 @@ function ruleIndex(prefix) {
   assert(providers.RS_OpenAI);
   assert(providers.RS_Anthropic);
   assert(!providers.RS_AI);
+  // The Apple IP set comes from the geo-lite pool, which is CIDR-only.
+  assert.equal(providers.RS_AppleIP.behavior, "ipcidr");
+  assert.match(providers.RS_AppleIP.url, /meta-rules-dat\/meta\/geo-lite\/geoip\/apple\.mrs$/);
   assert.equal(providers.RS_Emby.behavior, "classical");
   assert.match(providers.RS_Emby.url, /^https:\/\/raw\.githubusercontent\.com\/lxy-l\/runestone-hako\/main\/rules\/emby\.yaml$/);
   for (const [name, provider] of Object.entries(providers)) {
@@ -180,47 +169,19 @@ function ruleIndex(prefix) {
 }
 
 {
-  const output = clashVergeMain({
-    "proxy-providers": { provider1: { type: "http", url: "https://example.invalid/sub" } },
-    "proxy-groups": [{ name: "Existing provider group", type: "select", use: ["provider1"] }],
-  });
-  for (const name of ["CN", "US", "JP", "SG", "Other"]) {
-    const group = groupByName(output, name);
-    assert.equal(group.type, "select");
-    assert.deepEqual(Array.from(group.use), ["provider1"]);
-    assert(group.filter);
-    assert(group["exclude-filter"]);
-    assert.match(group.icon, /^https:\/\/raw\.githubusercontent\.com\/lxy-l\/runestone-hako\/main\/assets\/icons\/png\//);
-  }
-  assert(groupByName(output, "HBO"));
-  assert(groupByName(output, "Bahamut"));
-  assert.equal(output.rules.at(-1), "MATCH,Final");
-}
-
-{
-  // Parity: the Clash Verge script must emit the same rules as the Hako script.
-  // Spread the vm-realm array so deepEqual compares plain local arrays.
-  assert.deepEqual([...clashVergeApi.buildRules()], buildRules());
-  const providers = clashVergeApi.buildRuleProviders();
-  assert.equal(providers.RS_AppleIP.behavior, "ipcidr");
-  assert.match(providers.RS_AppleIP.url, /meta-rules-dat\/meta\/geo-lite\/geoip\/apple\.mrs$/);
-  assert.deepEqual(Object.keys(providers), Object.keys(buildRuleProviders()));
-}
-
-{
   // Inline nodes and provider nodes share the same region groups.
-  const output = clashVergeMain({
+  const output = main({
     proxies: [proxy("🇺🇸 Inline-US")],
     "proxy-providers": { p1: { type: "http", url: "https://example.invalid/sub" } },
   });
   const us = groupByName(output, "US");
   assert.equal(us.type, "select");
-  assert.deepEqual(Array.from(us.proxies), ["🇺🇸 Inline-US"]);
-  assert.deepEqual(Array.from(us.use), ["p1"]);
+  assert.deepEqual(us.proxies, ["🇺🇸 Inline-US"]);
+  assert.deepEqual(us.use, ["p1"]);
   assert.match(us.filter, /🇺🇸/);
 
   const jp = groupByName(output, "JP");
-  assert.deepEqual(Array.from(jp.use), ["p1"]);
+  assert.deepEqual(jp.use, ["p1"]);
   assert.equal(jp.proxies, undefined, "empty inline bucket must not emit proxies: []");
   assert(groupByName(output, "CN"));
   assert(groupByName(output, "SG"));
@@ -229,7 +190,7 @@ function ruleIndex(prefix) {
 
 {
   // Region filters follow the same first-match-wins order as inline bucketing.
-  const filters = clashVergeApi.buildRegionFilters();
+  const filters = buildRegionFilters();
   assert.equal(filters.Other.filter, "(?i).*");
   assert(!filters.CN["exclude-filter"].includes("香港"));
   assert(filters.US["exclude-filter"].includes("香港"));
@@ -237,48 +198,6 @@ function ruleIndex(prefix) {
   for (const pattern of ["香港", "美国", "日本", "新加坡"]) {
     assert(filters.Other["exclude-filter"].includes(pattern), pattern);
   }
-}
-
-{
-  // Providers can chain through a group, so dialer-proxy closures must survive.
-  const output = clashVergeMain({
-    "proxy-providers": {
-      p1: {
-        type: "http",
-        url: "https://example.invalid/sub",
-        override: { "dialer-proxy": "Relay" },
-      },
-    },
-    "proxy-groups": [
-      { name: "Relay-Base", type: "select", proxies: ["DIRECT"] },
-      { name: "Relay", type: "select", proxies: ["Relay-Base"] },
-      { name: "Unused", type: "select", proxies: ["DIRECT"] },
-    ],
-  });
-  const names = output["proxy-groups"].map((group) => group.name);
-  assert(names.includes("Relay"));
-  assert(names.includes("Relay-Base"));
-  assert(!names.includes("Unused"));
-}
-
-{
-  // Re-running must not duplicate preserved custom DIRECT rules.
-  const first = clashVergeMain({
-    proxies: [proxy("🇺🇸 US-01")],
-    rules: ["DOMAIN-SUFFIX,intranet.test,DIRECT", "DOMAIN-SUFFIX,blocked.test,REJECT"],
-  });
-  const second = clashVergeMain(first);
-  const occurrences = (rule) => second.rules.filter((item) => item === rule).length;
-  assert.equal(occurrences("DOMAIN-SUFFIX,intranet.test,DIRECT"), 1);
-  assert.equal(occurrences("DOMAIN-SUFFIX,lan,DIRECT"), 1);
-  assert.equal(occurrences("IP-CIDR,10.0.0.0/8,DIRECT,no-resolve"), 1);
-  assert(!second.rules.includes("DOMAIN-SUFFIX,blocked.test,REJECT"));
-}
-
-{
-  // The Clash Verge script is opt-in: untouched configs must pass through.
-  const input = { "mixed-port": 7890, rules: ["MATCH,DIRECT"] };
-  assert.equal(clashVergeMain(input), input);
 }
 
 {
@@ -300,10 +219,90 @@ function ruleIndex(prefix) {
   assert(!names.includes("Unused"));
 }
 
-assert.throws(
-  () => main({ proxies: [proxy("same"), proxy("same")] }),
-  /Duplicate proxy node name/,
-);
+{
+  const input = { proxies: [proxy("same"), proxy("same"), proxy("same")] };
+  const output = main(input);
+  assert.deepEqual(
+    output.proxies.map((item) => item.name),
+    ["same", "same (2)", "same (3)"],
+    "duplicate node names must be renamed instead of failing the whole profile",
+  );
+  assert.deepEqual(
+    input.proxies.map((item) => item.name),
+    ["same", "same", "same"],
+    "renaming must not mutate the profile object Hako handed in",
+  );
+}
+
+// A rename must never claim a name that a later, legitimate node already owns.
+{
+  const output = main({ proxies: [proxy("A"), proxy("A"), proxy("A (2)")] });
+  assert.deepEqual(
+    output.proxies.map((item) => item.name),
+    ["A", "A (3)", "A (2)"],
+    "the duplicate must skip a name held by a real node further down the list",
+  );
+}
+
+// Leak guards: STUN must never reach DIRECT, and must be matched before the
+// CN IP rule that would otherwise send it out directly.
+{
+  const output = main({
+    proxies: [proxy("🇺🇸 US-01"), proxy("🇯🇵 JP-01")],
+  });
+  const webrtc = groupByName(output, GROUP.webrtc);
+  assert(webrtc, "WebRTC group should exist");
+  assert(!webrtc.proxies.includes("DIRECT"), "WebRTC must never contain DIRECT");
+  assert.deepEqual(webrtc.proxies, ["US", "JP"]);
+
+  const rules = output.rules;
+  const guard = rules.indexOf("DST-PORT,853,REJECT");
+  const stunPort = rules.findIndex((rule) => rule.startsWith("DST-PORT,3478/5349/19302"));
+  const stunDomain = rules.indexOf(`DOMAIN-KEYWORD,stun,${GROUP.webrtc}`);
+  const cnip = rules.findIndex((rule) => rule.startsWith("RULE-SET,RS_CNIP"));
+  const match = rules.findIndex((rule) => rule.startsWith("MATCH,"));
+
+  assert(guard >= 0, "DoT must be rejected");
+  assert(stunPort >= 0, "STUN port rule missing");
+  assert(stunDomain >= 0, "STUN keyword rule missing");
+  assert(guard < cnip && stunPort < cnip, "leak guards must precede RS_CNIP");
+  assert(stunPort < match && stunDomain < match, "leak guards must precede MATCH");
+}
+
+// A profile with only info nodes has nothing to route. It must come back
+// untouched instead of gaining empty groups the core refuses to load.
+{
+  const input = { proxies: [proxy("剩余流量 10G")], rules: ["MATCH,DIRECT"] };
+  const output = main(input);
+  assert.equal(output, input);
+}
+
+// Provider-only profiles now build region groups with use/filter instead of
+// throwing "No merged proxies found".
+{
+  const output = main({
+    proxies: [],
+    "proxy-providers": {
+      p1: { type: "http", url: "https://example.com/p1.yaml", path: "./p1.yaml", interval: 3600 },
+    },
+  });
+  const us = groupByName(output, "US");
+  assert(us, "provider-only profile should still get region groups");
+  assert.deepEqual(us.use, ["p1"]);
+  assert(us.filter && us["exclude-filter"], "region filter pair missing");
+  assert(groupByName(output, GROUP.webrtc), "WebRTC group missing in provider mode");
+}
+
+// providerFormat switches both the format field and the URL extension, so an
+// older core can load plain YAML providers instead of silently empty rule sets.
+{
+  const yamlProviders = buildRuleProviders("yaml");
+  assert.equal(yamlProviders.RS_Apple.format, "yaml");
+  assert.match(yamlProviders.RS_Apple.url, /geo\/geosite\/apple\.yaml$/);
+  assert.match(yamlProviders.RS_CNIP.url, /geo\/geoip\/cn\.yaml$/);
+  const mrsProviders = buildRuleProviders("mrs");
+  assert.match(mrsProviders.RS_Apple.url, /geo\/geosite\/apple\.mrs$/);
+}
 
 assert.throws(
   () => main({ proxies: [proxy("Node", { "dialer-proxy": "Missing" })] }),
