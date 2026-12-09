@@ -68,8 +68,12 @@ Apple Push also lists each available region for direct selection. `APNs-Fallback
 
 ### WebRTC
 
-`WebRTC` exposes the region groups only, never `DIRECT`. STUN (`3478/5349/19302`)
-and any `stun` keyword are routed here, and `DST-PORT,853` is rejected so an app
+`WebRTC` exposes the region groups only, never `DIRECT`. STUN is split by
+ownership instead of by port alone: the domestic servers an app actually dials
+(`STUN_CN`) stay `DIRECT` because cross-border UDP 3478 is routinely dropped, the
+official `category-stun` set pins every other known STUN domain to `WebRTC`, a
+logic rule catches STUN that arrives as a bare IP, and `DST-PORT` / `DOMAIN-KEYWORD`
+fall back for servers the set does not list. `DST-PORT,853` is rejected so an app
 cannot bypass the hijacked system resolver with DoT/DoQ. The guards sit after
 the private/LAN DIRECT rules (a resolver on the LAN must keep working) and
 before every DIRECT rule that can capture public traffic; with no region group

@@ -191,8 +191,23 @@ for a blocked domain, and the name is resolved by the proxy exit instead, so no
 local query exists to leak. Stele must never add DNS settings: two owners
 for one section is how a leak comes back.
 
-WebRTC cannot rely on sniffing — STUN carries no SNI, so it is matched by port.
-The guards run after the private/LAN DIRECT rules and before every DIRECT rule
+WebRTC cannot rely on sniffing — STUN carries no SNI, so it is matched by
+domain when one is known and by port otherwise. A blanket port rule is not
+enough: cross-border UDP 3478 is routinely dropped, so a domestic STUN server
+sent through an exit node never answers and the call dies. The guards therefore
+split by ownership — `STUN_CN` (the servers apps actually dial) is released to
+`DIRECT` first, `category-stun` pins every other known STUN domain to `WebRTC`,
+a logic rule covers STUN that arrives as a bare IP, and the port/keyword rules
+fall back for anything the set does not list. The order is load-bearing:
+`category-stun` also contains `stun.miwifi.com` and `stun.qq.com`, so the
+domestic list has to come first.
+
+The domestic release trades a narrow leak — a page that explicitly asks for
+`stun:stun.qq.com` learns the local public IP — for calls that actually connect.
+Removing it needs a domestic exit node; with only overseas nodes there is no
+configuration that satisfies both.
+
+All guards run after the private/LAN DIRECT rules and before every DIRECT rule
 that can capture public traffic, because `RS_CNIP` or `MATCH,DIRECT` would
 otherwise claim the flow and expose the real public IP. The `WebRTC` group
 holds region groups only, so a DIRECT selection on `Proxy` or `Final` cannot

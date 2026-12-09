@@ -18,8 +18,11 @@
 // public traffic:
 //   DST-PORT,853             → REJECT   blocks DoT/DoQ so system DNS falls back
 //                                       to the hijacked :53
-//   DST-PORT,3478/5349/19302 → WebRTC   STUN carries no SNI, port rules are the
-//   DOMAIN-KEYWORD,stun      → WebRTC   only way to catch it
+//   STUN_CN                  → DIRECT   domestic servers apps actually dial
+//   RULE-SET,RS_STUN         → WebRTC   official category-stun set (360 entries)
+//   AND(port, GEOIP CN)      → DIRECT   STUN that arrives as a bare IP
+//   DST-PORT,3478/5349/19302 → WebRTC   port fallback for unknown STUN
+//   DOMAIN-KEYWORD,stun      → WebRTC   STUN outside the standard ports
 // The WebRTC group holds region groups only and never DIRECT, so selecting
 // DIRECT on Proxy or Final cannot leak the real public IP through a STUN
 // candidate. When no region group exists the guard rules are dropped instead
@@ -50,6 +53,18 @@ const GROUP = Object.freeze({
   apnsFallback: "APNs-Fallback",
   webrtc: "WebRTC",
 });
+
+// Domestic STUN servers that apps dial directly. They stay DIRECT on purpose:
+// crossing the border with UDP 3478 gets the packets dropped, so proxying them
+// breaks the call outright. category-stun carries only two of these six.
+const STUN_CN = Object.freeze([
+  "stun.miwifi.com",
+  "stun.chat.bilibili.com",
+  "stun.qq.com",
+  "stun.douyucdn.cn",
+  "stun1.douyucdn.cn",
+  "stun.hitv.com",
+]);
 
 const REGION_ORDER = Object.freeze(["CN", "US", "JP", "SG", "Other"]);
 
@@ -433,6 +448,7 @@ function buildRuleProviders(format = SETTINGS.providerFormat) {
     RS_BiliIntl: domain("biliintl"),
     RS_AIChat: domain("category-ai-chat-!cn"),
     RS_Steam: domain("steam"),
+    RS_STUN: domain("category-stun"),
     RS_CNDomain: domain("cn"),
     RS_CNIP: ip("cn"),
   };
@@ -453,8 +469,21 @@ function buildRules(hasRegionGroups = true) {
 
     // Leak guards. They must precede every DIRECT rule below: a STUN flow that
     // falls into RS_CNIP or MATCH,DIRECT hands the browser the real public IP.
+    //
+    // The order inside the block is the design:
+    //   1. STUN_CN first, because category-stun also lists stun.miwifi.com and
+    //      stun.qq.com -- the rule-set would otherwise claim both.
+    //   2. RS_STUN pins every known STUN domain to WebRTC.
+    //   3. The AND rule covers STUN that arrives as a bare IP, where no domain
+    //      rule can match. GEOIP has no no-resolve form inside a logic rule, so
+    //      it resolves unknown domains once; anything matched above never
+    //      reaches it.
+    //   4. Port fallback for STUN servers the set does not list.
     ...(hasRegionGroups ? [
       "DST-PORT,853,REJECT",
+      ...STUN_CN.map((domain) => `DOMAIN-SUFFIX,${domain},DIRECT`),
+      `RULE-SET,RS_STUN,${GROUP.webrtc}`,
+      `AND,((DST-PORT,3478/5349/19302),(GEOIP,CN)),DIRECT`,
       `DST-PORT,3478/5349/19302,${GROUP.webrtc}`,
       `DOMAIN-KEYWORD,stun,${GROUP.webrtc}`,
     ] : []),
@@ -671,6 +700,16 @@ function validateRules(rules, groups, ruleProviders) {
     const parts = rule.split(",");
     if (parts.length < 2) continue;
 
+    // Logic rules wrap their sub-rules in parentheses, so splitting on commas
+    // scatters the payload; the target is always the trailing segment.
+    if (parts[0] === "AND" || parts[0] === "OR" || parts[0] === "NOT") {
+      const target = parts[parts.length - 1];
+      if (target && !validTargets.has(target)) {
+        throw new Error(`Rule references missing target: ${rule}`);
+      }
+      continue;
+    }
+
     if (parts[0] === "RULE-SET") {
       const provider = parts[1];
       const target = parts[2];
@@ -773,6 +812,7 @@ if (typeof module !== "undefined" && module.exports) {
     buildRegionGroups,
     buildRegionFilters,
     GROUP,
+    STUN_CN,
     REGIONS,
     REGION_ORDER,
     SERVICE_DEFS,

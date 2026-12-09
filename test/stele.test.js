@@ -9,6 +9,7 @@ const {
   buildRuleProviders,
   buildRegionFilters,
   GROUP,
+  STUN_CN,
   ICONS,
   SERVICE_DEFS,
 } = require("../JS/Stele.js");
@@ -271,16 +272,33 @@ function ruleIndex(prefix) {
 
   const rules = output.rules;
   const guard = rules.indexOf("DST-PORT,853,REJECT");
+  const stunSet = rules.indexOf(`RULE-SET,RS_STUN,${GROUP.webrtc}`);
+  const stunGeo = rules.findIndex((rule) =>
+    rule.startsWith("AND,((DST-PORT,3478/5349/19302),(GEOIP,CN))"),
+  );
   const stunPort = rules.findIndex((rule) => rule.startsWith("DST-PORT,3478/5349/19302"));
   const stunDomain = rules.indexOf(`DOMAIN-KEYWORD,stun,${GROUP.webrtc}`);
   const cnip = rules.findIndex((rule) => rule.startsWith("RULE-SET,RS_CNIP"));
   const match = rules.findIndex((rule) => rule.startsWith("MATCH,"));
 
   assert(guard >= 0, "DoT must be rejected");
+  assert(stunSet >= 0, "STUN rule-set missing");
+  assert(stunGeo >= 0, "bare-IP STUN fallback missing");
   assert(stunPort >= 0, "STUN port rule missing");
   assert(stunDomain >= 0, "STUN keyword rule missing");
   assert(guard < cnip && stunPort < cnip, "leak guards must precede RS_CNIP");
   assert(stunPort < match && stunDomain < match, "leak guards must precede MATCH");
+
+  // Domestic STUN must be released before category-stun claims it: the set
+  // also lists stun.miwifi.com and stun.qq.com. The logic rule has to sit
+  // between the set and the port fallback, otherwise bare-IP STUN never
+  // reaches it.
+  for (const domain of STUN_CN) {
+    const idx = rules.indexOf(`DOMAIN-SUFFIX,${domain},DIRECT`);
+    assert(idx >= 0, `domestic STUN ${domain} must stay DIRECT`);
+    assert(idx < stunSet, `${domain} must precede RULE-SET,RS_STUN`);
+  }
+  assert(stunSet < stunGeo && stunGeo < stunPort, "STUN rules out of order");
 }
 
 // A profile with only info nodes has nothing to route. It must come back
