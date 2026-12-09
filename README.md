@@ -92,6 +92,7 @@ they are dropped entirely. The group itself is listed last among `proxy-groups`
 - Telegram
 - X
 - Cloudflare
+- Cloudflare CN
 - Amazon
 - TikTok
 - Disney+
@@ -170,11 +171,16 @@ otherwise load every rule set empty and drop everything to `MATCH`.
 The script never rewrites `dns`, `tun`, `sniffer`, `listeners`, `controller` or
 `proxy-providers`: the incoming profile stays authoritative for the network
 layer, and only `mode`, `profile`, `proxies` (solely to rename duplicate node
-names), `proxy-groups`, `rule-providers` and `rules` are replaced. A standalone
-Mihomo template such as `examples/minimal-mihomo.yaml` splits DNS by domain: CN
-and private names use local resolvers, while other names use Cloudflare DoH
-through the proxy rules. The client still needs to capture system DNS;
-applications that use their own DoH can bypass Mihomo's DNS listener.
+names), `proxy-groups`, `rule-providers` and `rules` are replaced.
+`examples/minimal-mihomo.yaml` shows that incoming layer, not Stele's output:
+its fallback `Proxy`/`AUTO` groups and `MATCH,Proxy` rule only keep the file
+loadable on its own, and Stele replaces both. Its DNS splits by domain: CN and
+private names use local resolvers, while other names use Cloudflare DoH pinned
+to `#Proxy` — the name Stele's generated group keeps, so the reference stays
+valid after the transform. Node and provider hostnames use
+`proxy-server-nameserver` instead, because they must resolve before any proxy
+exists. The client still needs to capture system DNS; applications that use
+their own DoH can bypass Mihomo's DNS listener.
 
 ### Node sources
 

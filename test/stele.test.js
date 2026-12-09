@@ -16,6 +16,10 @@ const {
 
 const steleSource = fs.readFileSync(require.resolve("../JS/Stele.js"), "utf8");
 const readme = fs.readFileSync(require.resolve("../README.md"), "utf8");
+const example = fs.readFileSync(
+  require.resolve("../examples/minimal-mihomo.yaml"),
+  "utf8",
+);
 
 assert.equal(
   steleSource.split(/\r?\n/, 1)[0],
@@ -33,6 +37,22 @@ assert.match(
   readme,
   /raw\.githubusercontent\.com\/lxy-l\/stele\/(?:v[^/\s]+|[0-9a-f]{40})\/JS\/Stele\.js/,
 );
+
+// Docs and example drift silently unless a test locks them to the code:
+// every generated service group must be listed in the README, and the
+// example must keep the DNS contract the README describes.
+for (const service of SERVICE_DEFS) {
+  assert(
+    readme.includes(`- ${service.name}\n`),
+    `README services list is missing ${service.name}`,
+  );
+}
+assert.match(example, /https:\/\/1\.1\.1\.1\/dns-query#Proxy/);
+assert.match(example, /"geosite:cn,private":/);
+assert.match(example, /proxy-server-nameserver:/);
+assert.match(example, /- name: Proxy\n/);
+assert.match(example, /- MATCH,Proxy\n/);
+assert(!example.includes("MATCH,PROXY"), "example group is Proxy, not PROXY");
 
 function proxy(name, extra = {}) {
   return { name, type: "ss", server: "127.0.0.1", port: 443, ...extra };
