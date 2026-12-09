@@ -4,7 +4,7 @@ SVG files are the source artwork. GitHub Actions generates PNG files under `asse
 
 | Files | Source |
 |---|---|
-| waypoints.svg, fish-symbol.svg, globe.svg, bell-ring.svg, refresh-cw.svg | Lucide |
+| waypoints.svg, fish-symbol.svg, globe.svg, bell-ring.svg, refresh-cw.svg, video.svg | Lucide |
 | cn.svg, us.svg, jp.svg, sg.svg | flag-icons |
 | apple.svg, google.svg, microsoft.svg, openai.svg, github.svg, telegram.svg, x.svg, cloudflare.svg, amazon.svg, tiktok.svg, disney-plus.svg, spotify.svg, meta.svg, emby.svg, youtube.svg, netflix.svg, hbo.svg, prime-video.svg, bilibili.svg, steam.svg | Homarr Dashboard Icons |
 | apple-intelligence.svg | Apple Newsroom official Apple Intelligence icon, cropped from the published image asset |

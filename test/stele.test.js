@@ -176,6 +176,13 @@ function ruleIndex(prefix) {
 }
 
 {
+  // The guard group is listed last: it is not a destination you browse for.
+  const groups = main({ proxies: [proxy("US-01"), proxy("JP-01")] })["proxy-groups"];
+  assert.equal(groups.at(-1).name, GROUP.webrtc);
+  assert.match(groups.at(-1).icon, /\/assets\/icons\/png\/video\.png$/);
+}
+
+{
   // Inline nodes and provider nodes share the same region groups.
   const output = main({
     proxies: [proxy("🇺🇸 Inline-US")],

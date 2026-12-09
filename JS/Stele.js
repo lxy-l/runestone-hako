@@ -106,6 +106,7 @@ const ICONS = Object.freeze({
   PrimeVideo: "prime-video.png",
   Bahamut: "bahamut.png",
   Steam: "steam.png",
+  WebRTC: "video.png",
 });
 
 const SERVICE_DEFS = Object.freeze([
@@ -328,13 +329,13 @@ function buildGeneratedGroups(regionGroups) {
   // Region groups only. DIRECT is deliberately absent: a STUN candidate
   // resolved through a direct connection would expose the real public IP, so
   // this group must stay un-leakable no matter what Proxy or Final select.
-  // There is no dedicated icon asset yet, so the field is omitted rather than
-  // borrowing another group's.
+  // Emitted last: it is a guard, not something you pick while browsing groups.
   const webrtcGroup = regionGroups.length > 0
     ? {
       name: GROUP.webrtc,
       type: "select",
       proxies: regionGroups.map((group) => group.name),
+      icon: icon(GROUP.webrtc),
     }
     : null;
 
@@ -342,10 +343,10 @@ function buildGeneratedGroups(regionGroups) {
     proxyGroup,
     finalGroup,
     ...regionGroups,
-    ...(webrtcGroup ? [webrtcGroup] : []),
     apnsFallback,
     applePush,
     ...services,
+    ...(webrtcGroup ? [webrtcGroup] : []),
   ];
 }
 

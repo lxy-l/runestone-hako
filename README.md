@@ -73,7 +73,8 @@ and any `stun` keyword are routed here, and `DST-PORT,853` is rejected so an app
 cannot bypass the hijacked system resolver with DoT/DoQ. The guards sit after
 the private/LAN DIRECT rules (a resolver on the LAN must keep working) and
 before every DIRECT rule that can capture public traffic; with no region group
-they are dropped entirely.
+they are dropped entirely. The group itself is listed last among `proxy-groups`
+— it is a guard, not somewhere you go on purpose.
 
 ### Services
 
