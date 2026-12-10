@@ -412,11 +412,19 @@ function makeFallbackGroup(name, proxies) {
 function buildRuleProviders(format = SETTINGS.providerFormat) {
   const fmt = format === "yaml" ? "yaml" : "mrs";
 
+  // Download through the Proxy group: direct access to raw.githubusercontent
+  // is unreliable from some networks, and a failed first load leaves every
+  // rule set empty. Intervals are staggered by five minutes per provider so
+  // updates spread over roughly three hours instead of firing at once.
+  let index = 0;
+  const nextInterval = () => SETTINGS.ruleInterval + index++ * 300;
+
   const domain = (file) => ({
     type: "http",
     behavior: "domain",
     format: fmt,
-    interval: SETTINGS.ruleInterval,
+    interval: nextInterval(),
+    proxy: GROUP.proxy,
     url: `${RULE_BASE}/geo/geosite/${file}.${fmt}`,
   });
 
@@ -424,7 +432,8 @@ function buildRuleProviders(format = SETTINGS.providerFormat) {
     type: "http",
     behavior: "ipcidr",
     format: fmt,
-    interval: SETTINGS.ruleInterval,
+    interval: nextInterval(),
+    proxy: GROUP.proxy,
     url: `${RULE_BASE}/${directory}/${file}.${fmt}`,
   });
 
@@ -432,7 +441,8 @@ function buildRuleProviders(format = SETTINGS.providerFormat) {
     type: "http",
     behavior: "classical",
     format: "yaml",
-    interval: SETTINGS.ruleInterval,
+    interval: nextInterval(),
+    proxy: GROUP.proxy,
     url,
   });
 

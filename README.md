@@ -173,6 +173,11 @@ though the rules already changed.
 `mrs`; set it to `yaml` for cores that predate the `format` field, which would
 otherwise load every rule set empty and drop everything to `MATCH`.
 
+Rule providers download through the `Proxy` group, so updating them does not
+depend on direct access to GitHub; if you switch `Proxy` to `DIRECT`, the
+downloads follow. Update intervals are staggered across providers instead of
+all firing at the same time.
+
 ### What it leaves alone
 
 The script never rewrites `dns`, `tun`, `sniffer`, `listeners`, `controller` or
