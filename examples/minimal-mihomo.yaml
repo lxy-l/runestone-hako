@@ -1,7 +1,14 @@
-# Minimal standalone Mihomo example.
+# Minimal incoming-profile example.
 #
-# This file is intentionally small. It is NOT required when Stele.js is
-# used as a Hako post-merge script; Hako should supply the real proxies.
+# This is the network layer Stele leaves alone, not Stele's output. It is
+# NOT required when Stele.js is used as a Hako post-merge script; Hako
+# should supply the real proxies. Stele replaces the fallback Proxy/AUTO
+# groups and the rules below with its generated groups and rules.
+#
+# The fallback group is named Proxy on purpose: the DNS section pins
+# foreign DoH to #Proxy, and Stele's generated group keeps that name, so
+# the reference stays valid before and after the transform.
+#
 # Never commit a real subscription URL or credential to a public repository.
 
 mode: rule
@@ -21,8 +28,28 @@ dns:
   fake-ip-range: 198.18.0.1/16
   use-hosts: true
   fake-ip-filter:
+    - geosite:cn
+    - geosite:private
     - "+.lan"
     - "+.local"
+  # Only resolves DoH server hostnames; IP literals need no bootstrap.
+  default-nameserver:
+    - https://223.5.5.5/dns-query
+    - 119.29.29.29
+  # Default: foreign DoH through the proxy. The IP literal avoids a
+  # bootstrap lookup for the DoH hostname itself.
+  nameserver:
+    - https://1.1.1.1/dns-query#Proxy
+  # Domestic exceptions only: CN and private names stay on local resolvers.
+  nameserver-policy:
+    "geosite:cn,private":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+  # Node and provider hostnames must resolve before any proxy exists, so
+  # they never go through #Proxy.
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
 
 proxy-providers:
   provider-a:
@@ -36,8 +63,9 @@ proxy-providers:
       interval: 600
       lazy: true
 
+# Fallback groups for running this file without Stele. Stele replaces both.
 proxy-groups:
-  - name: PROXY
+  - name: Proxy
     type: select
     proxies:
       - AUTO
@@ -58,4 +86,4 @@ rules:
   - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
   - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
   - IP-CIDR6,fc00::/7,DIRECT,no-resolve
-  - MATCH,PROXY
+  - MATCH,Proxy
