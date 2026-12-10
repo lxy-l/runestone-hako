@@ -346,12 +346,13 @@ function buildGeneratedGroups(regionGroups) {
     icon: icon(GROUP.applePush),
   };
 
-  // Optional ad/tracker blocking. REJECT fails fast; switching the group to
-  // DIRECT disables blocking in one tap when a domain is claimed by mistake.
+  // Optional ad/tracker blocking. REJECT fails fast; Proxy loads ads through
+  // the proxy exit instead of exposing the real IP, and DIRECT disables
+  // blocking entirely when a domain is claimed by mistake.
   const adBlockGroup = {
     name: GROUP.adBlock,
     type: "select",
-    proxies: ["REJECT", "DIRECT"],
+    proxies: ["REJECT", GROUP.proxy, "DIRECT"],
     icon: icon(GROUP.adBlock),
   };
 
