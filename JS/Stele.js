@@ -1,4 +1,4 @@
-// Version: 2026.12.10.1323
+// Version: 2026.12.10.1340
 // Stele for Hako — routing-only post-merge override.
 //
 // Owns:    proxy-groups, rule-providers, rules.
@@ -531,19 +531,31 @@ function buildRules(hasRegionGroups = true) {
     // Keep these host-specific: broad iCloud, apple-dns.net, or ls.apple.com rules
     // would also capture ordinary iCloud and Maps/GeoServices traffic.
     `DOMAIN,guzzoni.apple.com,${GROUP.appleAI}`,
+    `DOMAIN,guzzoni-apple-com.v.aaplimg.com,${GROUP.appleAI}`,
     `DOMAIN,api-siri-prod.apple.com,${GROUP.appleAI}`,
+    `DOMAIN,seed.siri.apple.com,${GROUP.appleAI}`,
     `DOMAIN-SUFFIX,smoot.apple.com,${GROUP.appleAI}`,
+    `DOMAIN,gdmf.apple.com,${GROUP.appleAI}`,
+    `DOMAIN,iphone-ld.apple.com,${GROUP.appleAI}`,
+    `DOMAIN,weatherkit.apple.com,${GROUP.appleAI}`,
+    `DOMAIN,wps.apple.com,${GROUP.appleAI}`,
     `DOMAIN,apple-relay.cloudflare.com,${GROUP.appleAI}`,
+    `DOMAIN,apple-carry-relay.cloudflare.com,${GROUP.appleAI}`,
     `DOMAIN,apple-relay.fastly-edge.com,${GROUP.appleAI}`,
+    `DOMAIN,apple-relay.akamaized.net,${GROUP.appleAI}`,
     `DOMAIN,cp4.cloudflare.com,${GROUP.appleAI}`,
     `DOMAIN,apple-relay.apple.com,${GROUP.appleAI}`,
     `DOMAIN,mask-api.icloud.com,${GROUP.appleAI}`,
     `DOMAIN,mask.icloud.com,${GROUP.appleAI}`,
     `DOMAIN,mask-h2.icloud.com,${GROUP.appleAI}`,
     `DOMAIN,mask-api.fe.apple-dns.net,${GROUP.appleAI}`,
+    `DOMAIN,mask-api.fe2.apple-dns.net,${GROUP.appleAI}`,
     `DOMAIN,mask-t.apple-dns.net,${GROUP.appleAI}`,
     `DOMAIN,mask.apple-dns.net,${GROUP.appleAI}`,
     `DOMAIN,apple-relay.mask.apple-dns.net,${GROUP.appleAI}`,
+    `DOMAIN,gateway.icloud.com,${GROUP.appleAI}`,
+    `DOMAIN,probe.icloud.com,${GROUP.appleAI}`,
+    `DOMAIN,pong.icloud.com,${GROUP.appleAI}`,
     `RULE-SET,RS_AppleIntelligence,${GROUP.appleAI}`,
 
     // Ad/tracker blocking sits after the push and Apple AI exceptions and
