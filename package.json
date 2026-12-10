@@ -1,6 +1,6 @@
 {
   "name": "stele",
-  "version": "2026.12.10.1340",
+  "version": "2026.12.10.1357",
   "private": true,
   "description": "Routing-only Hako/Mihomo post-merge configuration",
   "scripts": {
