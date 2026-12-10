@@ -367,6 +367,19 @@ assert.throws(
   /dangling dialer-proxy/,
 );
 
+// Rule providers download through the Proxy group, with staggered intervals.
+{
+  const providers = Object.values(buildRuleProviders());
+  assert.equal(providers.length, 37);
+  for (const provider of providers) {
+    assert.equal(provider.proxy, GROUP.proxy);
+  }
+  const intervals = providers.map((provider) => provider.interval);
+  assert.equal(new Set(intervals).size, intervals.length);
+  assert.equal(Math.min(...intervals), 86400);
+  assert.equal(Math.max(...intervals), 86400 + 36 * 300);
+}
+
 // AdBlock defaults to REJECT, can be switched off with DIRECT, and its rule
 // sits after the allowlist exceptions and before the service rules.
 {
