@@ -43,7 +43,7 @@ with the rename.
 - `SG`
 - `Other`
 
-A region with 2+ nodes uses `url-test`; a one-node region becomes a one-member `select`.
+A region with 2+ nodes uses `url-test` (600s interval); a one-node region becomes a one-member `select`.
 
 There is no separate Global-Auto, Global-Fallback, All-Nodes or PROXY-Gate group.
 
@@ -65,6 +65,13 @@ Apple Push
 
 Apple Push also lists each available region for direct selection. `APNs-Fallback` checks
 `CN -> US -> JP -> SG -> Other -> DIRECT` in order and uses Mihomo `fallback`.
+
+### AdBlock
+
+`AdBlock` rejects ad/tracker domains from the `category-ads-all` MRS set. It
+defaults to `REJECT`; switch it to `DIRECT` to disable blocking when a domain
+is claimed by mistake. Known false positives are pinned to their service group
+before the ads rule.
 
 ### WebRTC
 
@@ -189,7 +196,7 @@ Node sources are handled in two ways:
 - Inline `proxies` are bucketed by name in JavaScript.
 - `proxy-providers` are matched with Mihomo `filter` / `exclude-filter`, because the script cannot read remote node lists.
 
-Both can coexist. A region group keeps its inline members and adds provider members, so provider nodes do not disappear when a profile also ships inline nodes. Provider filters follow the same first-match-wins order as inline bucketing (`CN -> US -> JP -> SG -> Other`), so a node tagged for several regions lands in exactly one group. `exclude-filter` needs a Mihomo build that supports it; older cores ignore the key, and the region groups then overlap instead of following first-match-wins. Groups built from providers are `select` rather than `url-test`: probing an entire provider pool on a phone costs more than it returns, and the inline path still auto-selects. The incoming profile's rule list is replaced wholesale, so its own `DIRECT` exceptions do not survive. A profile with neither `proxies` nor `proxy-providers` is rejected instead of emitted as empty groups; a profile whose nodes are all info entries is returned unchanged.
+Both can coexist. A region group keeps its inline members and adds provider members, so provider nodes do not disappear when a profile also ships inline nodes. A region the provider does not populate is an empty group; it carries `empty-fallback: REJECT` so it fails closed instead of silently going direct. Provider filters follow the same first-match-wins order as inline bucketing (`CN -> US -> JP -> SG -> Other`), so a node tagged for several regions lands in exactly one group. `exclude-filter` needs a Mihomo build that supports it; older cores ignore the key, and the region groups then overlap instead of following first-match-wins. Groups built from providers are `select` rather than `url-test`: probing an entire provider pool on a phone costs more than it returns, and the inline path still auto-selects. The incoming profile's rule list is replaced wholesale, so its own `DIRECT` exceptions do not survive. A profile with neither `proxies` nor `proxy-providers` is rejected instead of emitted as empty groups; a profile whose nodes are all info entries is returned unchanged.
 
 For an immutable pin, use a commit SHA instead of `main`, for example:
 

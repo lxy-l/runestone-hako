@@ -41,8 +41,11 @@ Only five visible regions are generated:
 
 Every node not recognized as CN/US/JP/SG enters `Other`.
 
-Two or more nodes in a region use `url-test`; one node uses a one-member
-`select` group.
+Two or more nodes in a region use `url-test` with a 600s interval; one node
+uses a one-member `select` group. Provider-backed region groups carry
+`empty-fallback: REJECT`: membership is decided by the core at load time, so
+a region can end up empty, and the default `COMPATIBLE` fallback is a
+direct-type outbound that would silently leak.
 
 ## Apple Push
 
@@ -95,7 +98,8 @@ whenever the `CN` region group exists.
 Specific services must precede broader overlapping rules:
 
 1. private/LAN
-2. Apple Push and Apple AI exceptions
+2. Apple Push and Apple AI exceptions, then ad/tracker rejection
+   (`category-ads-all` via the switchable `AdBlock` group, allowlist first)
 3. general Apple
 4. OpenAI / Anthropic
 5. YouTube / Google
@@ -144,6 +148,7 @@ Functional icons use Lucide:
 - Other — globe
 - Apple Push — bell-ring
 - APNs-Fallback — refresh-cw
+- AdBlock — shield-ban
 
 Region flags use flag-icons. Brand icons are self-hosted copies from the
 approved upstream SVG sources documented in `assets/icons/README.md`.
