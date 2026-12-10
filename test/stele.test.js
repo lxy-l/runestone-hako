@@ -401,4 +401,27 @@ assert.throws(
   assert(ruleIndex("DOMAIN-SUFFIX,push.apple.com") < ruleIndex("RULE-SET,RS_Ads,"));
 }
 
+// Apple AI / Private Relay hosts stay pinned to the Apple AI group ahead of
+// the general Apple rule, so switching Apple to DIRECT cannot strand them.
+{
+  const output = main({ proxies: [proxy("US-01")] });
+  const rules = output.rules;
+  const appleIndex = rules.indexOf("RULE-SET,RS_Apple,Apple");
+  for (const domain of [
+    "guzzoni.apple.com",
+    "guzzoni-apple-com.v.aaplimg.com",
+    "seed.siri.apple.com",
+    "gdmf.apple.com",
+    "iphone-ld.apple.com",
+    "mask-api.fe2.apple-dns.net",
+    "apple-relay.akamaized.net",
+    "apple-carry-relay.cloudflare.com",
+    "gateway.icloud.com",
+    "probe.icloud.com",
+  ]) {
+    const index = rules.indexOf(`DOMAIN,${domain},${GROUP.appleAI}`);
+    assert(index !== -1 && index < appleIndex, `Apple AI host not pinned: ${domain}`);
+  }
+}
+
 console.log("Stele tests passed");
