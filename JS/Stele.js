@@ -30,7 +30,10 @@
 "use strict";
 
 const SETTINGS = Object.freeze({
-  testUrl: "https://www.gstatic.com/generate_204",
+  // Apple captive-portal probe: reachable both direct (domestic CDN) and via
+  // proxy, unlike Google's generate_204 which times out on direct CN links
+  // and makes DIRECT look broken in client latency tests.
+  testUrl: "https://captive.apple.com/hotspot-detect.html",
   testInterval: 600,
   testTimeout: 5000,
   testTolerance: 120,
