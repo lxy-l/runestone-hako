@@ -10,6 +10,7 @@ const {
   buildRegionFilters,
   GROUP,
   STUN_CN,
+  AD_ALLOWLIST,
   ICONS,
   SERVICE_DEFS,
 } = require("../JS/Stele.js");
@@ -87,6 +88,7 @@ function ruleIndex(prefix) {
     proxies: [proxy("US-01"), proxy("US-02"), proxy("JP-01")],
   });
   assert.equal(groupByName(output, "US").type, "url-test");
+  assert.equal(groupByName(output, "US").interval, 600);
   assert.equal(groupByName(output, "JP").type, "select");
 }
 
@@ -323,6 +325,10 @@ function ruleIndex(prefix) {
   assert.deepEqual(us.use, ["p1"]);
   assert(us.filter && us["exclude-filter"], "region filter pair missing");
   assert(groupByName(output, GROUP.webrtc), "WebRTC group missing in provider mode");
+  // A region the provider does not populate must fail closed, not direct.
+  for (const region of ["CN", "US", "JP", "SG", "Other"]) {
+    assert.equal(groupByName(output, region)["empty-fallback"], "REJECT", region);
+  }
 }
 
 // providerFormat switches both the format field and the URL extension, so an
@@ -340,5 +346,26 @@ assert.throws(
   () => main({ proxies: [proxy("Node", { "dialer-proxy": "Missing" })] }),
   /dangling dialer-proxy/,
 );
+
+// AdBlock defaults to REJECT, can be switched off with DIRECT, and its rule
+// sits after the allowlist exceptions and before the service rules.
+{
+  const output = main({ proxies: [proxy("US-01"), proxy("JP-01")] });
+  const adBlock = groupByName(output, GROUP.adBlock);
+  assert.deepEqual(adBlock.proxies, ["REJECT", "DIRECT"]);
+  assert.match(adBlock.icon, /\/assets\/icons\/png\/shield-ban\.png$/);
+  assert.equal(output["proxy-groups"].at(-1).name, GROUP.webrtc);
+  const providers = buildRuleProviders();
+  assert.equal(providers.RS_Ads.behavior, "domain");
+  assert.match(providers.RS_Ads.url, /geo\/geosite\/category-ads-all\.mrs$/);
+  for (const [domain] of AD_ALLOWLIST) {
+    assert(
+      ruleIndex(`DOMAIN-SUFFIX,${domain},`) < ruleIndex("RULE-SET,RS_Ads,"),
+      `allowlist exception must precede ads rule: ${domain}`,
+    );
+  }
+  assert(ruleIndex("RULE-SET,RS_Ads,") < ruleIndex("RULE-SET,RS_Apple,"));
+  assert(ruleIndex("DOMAIN-SUFFIX,push.apple.com") < ruleIndex("RULE-SET,RS_Ads,"));
+}
 
 console.log("Stele tests passed");

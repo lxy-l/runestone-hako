@@ -31,7 +31,7 @@
 
 const SETTINGS = Object.freeze({
   testUrl: "https://www.gstatic.com/generate_204",
-  testInterval: 300,
+  testInterval: 600,
   testTimeout: 5000,
   testTolerance: 120,
   ruleInterval: 86400,
@@ -52,6 +52,7 @@ const GROUP = Object.freeze({
   applePush: "Apple Push",
   apnsFallback: "APNs-Fallback",
   webrtc: "WebRTC",
+  adBlock: "AdBlock",
 });
 
 // Domestic STUN servers that apps dial directly. They stay DIRECT on purpose:
@@ -64,6 +65,12 @@ const STUN_CN = Object.freeze([
   "stun.douyucdn.cn",
   "stun1.douyucdn.cn",
   "stun.hitv.com",
+]);
+
+// Domains the ads set is known to claim by mistake. They are pinned to their
+// service group before the ads rule; keep this list short and evidence-based.
+const AD_ALLOWLIST = Object.freeze([
+  ["geminiweb-pa.clients6.google.com", "Google"],
 ]);
 
 const REGION_ORDER = Object.freeze(["CN", "US", "JP", "SG", "Other"]);
@@ -122,6 +129,7 @@ const ICONS = Object.freeze({
   Bahamut: "bahamut.png",
   Steam: "steam.png",
   WebRTC: "video.png",
+  AdBlock: "shield-ban.png",
 });
 
 const SERVICE_DEFS = Object.freeze([
@@ -270,6 +278,10 @@ function makeProviderRegionGroup(name, inlineMembers, providerNames, filterPair)
     filter: filterPair.filter,
     "exclude-filter": filterPair["exclude-filter"],
     icon: icon(name),
+    // Provider membership is decided by the core at load time, so a region
+    // can end up empty. Fail closed instead of the default COMPATIBLE,
+    // which is a direct-type outbound and would silently leak.
+    "empty-fallback": "REJECT",
   };
   if (inlineMembers.length > 0) group.proxies = [...inlineMembers];
   return group;
@@ -334,6 +346,15 @@ function buildGeneratedGroups(regionGroups) {
     icon: icon(GROUP.applePush),
   };
 
+  // Optional ad/tracker blocking. REJECT fails fast; switching the group to
+  // DIRECT disables blocking in one tap when a domain is claimed by mistake.
+  const adBlockGroup = {
+    name: GROUP.adBlock,
+    type: "select",
+    proxies: ["REJECT", "DIRECT"],
+    icon: icon(GROUP.adBlock),
+  };
+
   const services = SERVICE_DEFS.map((service) => ({
     name: service.name,
     type: "select",
@@ -361,6 +382,7 @@ function buildGeneratedGroups(regionGroups) {
     apnsFallback,
     applePush,
     ...services,
+    adBlockGroup,
     ...(webrtcGroup ? [webrtcGroup] : []),
   ];
 }
@@ -449,6 +471,7 @@ function buildRuleProviders(format = SETTINGS.providerFormat) {
     RS_AIChat: domain("category-ai-chat-!cn"),
     RS_Steam: domain("steam"),
     RS_STUN: domain("category-stun"),
+    RS_Ads: domain("category-ads-all"),
     RS_CNDomain: domain("cn"),
     RS_CNIP: ip("cn"),
   };
@@ -508,6 +531,12 @@ function buildRules(hasRegionGroups = true) {
     `DOMAIN,mask.apple-dns.net,${GROUP.appleAI}`,
     `DOMAIN,apple-relay.mask.apple-dns.net,${GROUP.appleAI}`,
     `RULE-SET,RS_AppleIntelligence,${GROUP.appleAI}`,
+
+    // Ad/tracker blocking sits after the push and Apple AI exceptions and
+    // before every service rule, so an ad domain is rejected even when a
+    // service set also claims it. Known false positives are pinned first.
+    ...AD_ALLOWLIST.map(([domain, target]) => `DOMAIN-SUFFIX,${domain},${target}`),
+    `RULE-SET,RS_Ads,${GROUP.adBlock}`,
 
     // Preserve the Apple service identity even when its DNS/CDN points to Cloudflare.
     `RULE-SET,RS_Apple,Apple`,
@@ -813,6 +842,7 @@ if (typeof module !== "undefined" && module.exports) {
     buildRegionFilters,
     GROUP,
     STUN_CN,
+    AD_ALLOWLIST,
     REGIONS,
     REGION_ORDER,
     SERVICE_DEFS,
