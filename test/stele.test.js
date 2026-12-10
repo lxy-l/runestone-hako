@@ -401,4 +401,14 @@ assert.throws(
   assert(ruleIndex("DOMAIN-SUFFIX,push.apple.com") < ruleIndex("RULE-SET,RS_Ads,"));
 }
 
+// Health checks probe an endpoint reachable direct and via proxy alike.
+{
+  const output = main({ proxies: [proxy("US-01"), proxy("US-02")] });
+  for (const group of output["proxy-groups"]) {
+    if (group.url) {
+      assert.strictEqual(group.url, "https://captive.apple.com/hotspot-detect.html");
+    }
+  }
+}
+
 console.log("Stele tests passed");
