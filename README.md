@@ -69,8 +69,8 @@ Apple Push also lists each available region for direct selection. `APNs-Fallback
 ### AdBlock
 
 `AdBlock` rejects ad/tracker domains from the `category-ads-all` MRS set. It
-defaults to `REJECT`; switch it to `DIRECT` to disable blocking when a domain
-is claimed by mistake. Known false positives are pinned to their service group
+defaults to `REJECT`; switch it to `Proxy` to load ads through the proxy exit,
+or `DIRECT` to disable blocking when a domain is claimed by mistake. Known false positives are pinned to their service group
 before the ads rule.
 
 ### WebRTC
