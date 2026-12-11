@@ -434,4 +434,31 @@ assert.throws(
   }
 }
 
+// stele-rules from a Merge extension survive the rebuild: inserted after
+// the leak guards, before service routing, field stripped from output.
+{
+  const output = main({
+    proxies: [proxy("US-01")],
+    "stele-rules": ["DOMAIN-SUFFIX,example.com,DIRECT", "DOMAIN,api.example.org,Proxy"],
+  });
+  assert.strictEqual(output["stele-rules"], undefined);
+  const rules = output.rules;
+  const custom = rules.indexOf("DOMAIN-SUFFIX,example.com,DIRECT");
+  assert(custom > rules.indexOf("DOMAIN-KEYWORD,stun,WebRTC"), "custom rules after leak guards");
+  assert(custom < rules.indexOf("RULE-SET,RS_Apple,Apple"), "custom rules before service rules");
+  assert(rules.includes("DOMAIN,api.example.org,Proxy"));
+  assert.throws(
+    () => main({ proxies: [proxy("US-01")], "stele-rules": ["MATCH,DIRECT"] }),
+    /must not be a MATCH/,
+  );
+  assert.throws(
+    () => main({ proxies: [proxy("US-01")], "stele-rules": ["DOMAIN,x.com,NoSuchGroup"] }),
+    /missing target/,
+  );
+  assert.throws(
+    () => main({ proxies: [proxy("US-01")], "stele-rules": "DOMAIN,x.com,DIRECT" }),
+    /must be a list/,
+  );
+}
+
 console.log("Stele tests passed");

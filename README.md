@@ -178,6 +178,27 @@ depend on direct access to GitHub; if you switch `Proxy` to `DIRECT`, the
 downloads follow. Update intervals are staggered across providers instead of
 all firing at the same time.
 
+### Custom rules (Clash Verge)
+
+Stele rebuilds `rules` wholesale, so rules added through Clash Verge's
+Edit Rules UI are lost: Verge applies them before the script, merged into
+the subscription rules, where Stele cannot tell them apart. Put custom
+rules in the Merge extension instead, under a top-level `stele-rules` list.
+Merge runs before the script, so the field reaches Stele, which inserts the
+rules after the leak guards and before service routing, validates their
+targets, and removes the field before the core sees it:
+
+```yaml
+stele-rules:
+  - DOMAIN-SUFFIX,example.com,DIRECT
+  - DOMAIN,api.example.org,Proxy
+```
+
+Targets may be any generated group (`Proxy`, `Final`, a region or service
+group), a node name, or a built-in outbound. `MATCH` and `SUB-RULE` are
+rejected. This works the same in any client whose merge layer runs before
+the script and passes unknown top-level fields through.
+
 ### What it leaves alone
 
 The script never rewrites `dns`, `tun`, `sniffer`, `listeners`, `controller` or
