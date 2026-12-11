@@ -1,4 +1,4 @@
-// Version: 2026.12.10.1413
+// Version: 2026.12.10.1357
 // Stele for Hako — routing-only post-merge override.
 //
 // Owns:    proxy-groups, rule-providers, rules. Custom rules supplied via a
@@ -594,6 +594,11 @@ function buildRules(hasRegionGroups = true, customRules = []) {
     `DOMAIN,probe.icloud.com,${GROUP.appleAI}`,
     `DOMAIN,pong.icloud.com,${GROUP.appleAI}`,
     `RULE-SET,RS_AppleIntelligence,${GROUP.appleAI}`,
+    // China Apple Intelligence cloud extension (Alibaba Qwen) runs on
+    // domestic servers; keep it direct so region checks see a CN egress.
+    "DOMAIN-SUFFIX,aliyuncs.com,DIRECT",
+    "DOMAIN-SUFFIX,qwen.ai,DIRECT",
+    "DOMAIN-SUFFIX,tongyi.aliyun.com,DIRECT",
 
     // Ad/tracker blocking sits after the push and Apple AI exceptions and
     // before every service rule, so an ad domain is rejected even when a
